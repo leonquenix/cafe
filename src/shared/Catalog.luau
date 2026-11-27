@@ -747,7 +747,6 @@ Catalog.CozyBonus = 0.02 -- cada ponto de aconchego: +2% em todos os pagamentos
 Catalog.PastryQuality = { Skipped = 0, Ok = 1, Perfect = 2, Raw = 3, Burnt = 4 }
 Catalog.PerfectPastryBonus = 1.25
 Catalog.BadPastryFactor = 0 -- cru ou queimado conta como item errado: o cliente leva, mas não paga o doce
-Catalog.RetryPastryFactor = 0.7 -- assar de novo custa 70% do preço do doce
 
 function Catalog.isBadPastry(quality: number): boolean
 	return quality == Catalog.PastryQuality.Raw or quality == Catalog.PastryQuality.Burnt
@@ -764,12 +763,6 @@ function Catalog.pastryValue(id: string, quality: number): number
 		return pastry.Price * Catalog.BadPastryFactor
 	end
 	return pastry.Price
-end
-
--- Custo de assar de novo: 70% do preço do doce (pelo menos $1)
-function Catalog.retryCost(id: string): number
-	local price = Catalog.Pastries[id].Price
-	return math.clamp(math.floor(price * Catalog.RetryPastryFactor + 0.5), 1, price)
 end
 
 function Catalog.upgradeCost(id: string, currentLevel: number): number?

@@ -82,7 +82,6 @@ end)
 local minigame = Minigame.new(playerGui)
 local currentOrder = nil
 local currentCustomer = nil
-local pendingRetry: { orderId: number, done: (boolean) -> () }? = nil
 -- tempo com o balão do pedido na tela antes do pop-up do forno (dá pra ver qual doce é)
 local PASTRY_POPUP_DELAY = 1.7
 local dayActive = false
@@ -537,19 +536,8 @@ Net.OrderAssigned.listen(function(order)
 				Hud.toast("Sem o quitute: o cliente vai pagar só a bebida", Theme.Mustard)
 			end
 			minigame:open(drinkOnly)
-		end, function(done)
-			pendingRetry = { orderId = order.orderId, done = done }
-			Net.PastryRetry.send(order.orderId)
 		end)
 	end)
-end)
-
-Net.PastryRetryResult.listen(function(result)
-	local pending = pendingRetry
-	if pending and pending.orderId == result.orderId then
-		pendingRetry = nil
-		pending.done(result.ok)
-	end
 end)
 
 minigame.onServe = function(orderId, ingredients, mixed, stirred)
@@ -618,7 +606,6 @@ Net.DayEnded.listen(function(summary)
 	Radio.stop(1.5)
 	-- fim de dia forçado (comando endDay): fecha o preparo e despacha a fila
 	PastryPopup.dismiss()
-	pendingRetry = nil
 	if currentOrder then
 		currentOrder = nil
 		currentCustomer = nil

@@ -48,17 +48,6 @@ return ByteNet.defineNamespace("Cafe", function()
 				pastry = ByteNet.string, -- quitute que o jogador escolheu e assou ("" = fechou no X)
 			}),
 		}),
-		-- cliente -> servidor: pagar para assar o doce de novo (orderId)
-		PastryRetry = ByteNet.definePacket({
-			value = ByteNet.uint16,
-		}),
-		-- servidor -> cliente: resposta do PastryRetry
-		PastryRetryResult = ByteNet.definePacket({
-			value = ByteNet.struct({
-				orderId = ByteNet.uint16,
-				ok = ByteNet.bool,
-			}),
-		}),
 		-- servidor -> cliente: resultado da entrega
 		OrderResult = ByteNet.definePacket({
 			value = ByteNet.struct({

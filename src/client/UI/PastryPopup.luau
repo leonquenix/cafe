@@ -4,9 +4,10 @@
 -- corre pela barra -> "Tirar!" na hora certa. Se não for o quitute do pedido, o forno até assa,
 -- mas na entrega conta como pedido errado (o servidor compara), não importa o ponto.
 -- Zona verde = perfeito, amarela = ok, começo = cru, fim = queimado.
--- Perfeito ou ok é entregue sozinho e a janela fecha logo depois da mensagem.
--- Cru, queimado ou quitute errado ainda pode ser entregue ou assado de novo pagando (Catalog.retryCost).
--- O X fecha sem o doce: o cliente paga só a bebida.
+-- Ao clicar "Tirar!" toca o som de acerto ou de erro, a mensagem aparece um instante e o doce é
+-- entregue sozinho, seja qual for o resultado (não dá pra assar de novo). O servidor aplica a punição:
+-- cru/queimado não paga o quitute; quitute errado conta como pedido errado.
+-- O X (só antes de o doce entrar no forno) fecha sem o doce: o cliente paga só a bebida.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,6 +36,7 @@ local BURN_START = 0.9
 local YELLOW_SPEEDUP = 1.15
 
 local AUTO_DELIVER_DELAY = 0.8 -- tempo para ler "Perfeito!" / "Tá bom!" antes de entregar sozinho
+local BAD_DELIVER_DELAY = 1.6 -- cru, queimado ou quitute errado: um pouco mais pra ler o aviso
 
 -- No celular (toque sem mouse) os doces da bandeja ficam 35% maiores. As cartas já ocupam
 -- o máximo que cabe na bandeja, então o pop-up inteiro cresce 35% (sem passar da tela)
@@ -43,7 +45,7 @@ local ICON_SCALE = if UserInputService.TouchEnabled and not UserInputService.Mou
 local PANEL_MIN = Vector2.new(360, 260)
 local TRAY_PAD = math.round(6 * ICON_SCALE) -- espaços da bandeja crescem junto, pra proporção ficar igual
 
-type Status = "idle" | "flying" | "baking" | "done" | "waiting"
+type Status = "idle" | "flying" | "baking" | "done"
 
 local PastryPopup = {}
 
@@ -59,7 +61,6 @@ local bakeStart = 0
 local bakeToken = 0 -- muda a cada fornada, invalida entregas automáticas antigas
 
 local finishCallback: ((quality: number, baked: string) -> ())? = nil
-local retryCallback: ((done: (ok: boolean) -> ()) -> ())? = nil
 
 local gui: ScreenGui
 local dragGui: ScreenGui -- o doce arrastado fica numa tela própria, por cima de tudo
@@ -199,14 +200,16 @@ local function finish(q: number)
 		message:set("Queimou! O cliente não vai pagar o quitute")
 	end
 	shake(panel)
-	if not Catalog.isBadPastry(q) and not wrong then
-		local token = bakeToken
-		task.delay(AUTO_DELIVER_DELAY, function()
-			if token == bakeToken and peek(status) == "done" then
-				close(q)
-			end
-		end)
-	end
+	-- som do resultado: acerto (perfeito/ok com o quitute certo) ou erro (cru/queimado/quitute errado)
+	local bad = Catalog.isBadPastry(q) or wrong
+	Sfx.play(if bad then "BakeBad" else "BakeGood")
+	-- entrega sozinho depois de mostrar o resultado, certo ou errado
+	local token = bakeToken
+	task.delay(if bad then BAD_DELIVER_DELAY else AUTO_DELIVER_DELAY, function()
+		if token == bakeToken and peek(status) == "done" then
+			close(q)
+		end
+	end)
 end
 
 local function startBake(id: string)
@@ -239,8 +242,6 @@ local function takeOut()
 	else
 		finish(Quality.Burnt)
 	end
-	-- som do resultado do clique: acerto (perfeito/ok) ou erro (cru/queimado/quitute errado)
-	Sfx.play(if Catalog.isBadPastry(peek(quality)) or wrongPick() then "BakeBad" else "BakeGood")
 end
 
 local function reset()
@@ -264,43 +265,9 @@ function close(q: number)
 	end
 	local cb = finishCallback
 	finishCallback = nil
-	retryCallback = nil
 	if cb then
 		cb(q, if q ~= Quality.Skipped then peek(bakedId) else "")
 	end
-end
-
-local function deliver()
-	if peek(status) == "done" then
-		close(peek(quality))
-	end
-end
-
-local function retry()
-	if peek(status) ~= "done" or not (Catalog.isBadPastry(peek(quality)) or wrongPick()) or not retryCallback then
-		return
-	end
-	if peek(State.Money) < Catalog.retryCost(peek(pastryId)) then
-		message:set("Moedas insuficientes para assar de novo")
-		shake(panel)
-		Sfx.play("Denied")
-		return
-	end
-	status:set("waiting")
-	retryCallback(function(ok)
-		if peek(status) ~= "waiting" then
-			return
-		end
-		if ok then
-			Sfx.play("Cash")
-			reset()
-			message:set("Mais uma chance! Arraste de novo")
-		else
-			Sfx.play("Denied")
-			status:set("done")
-			message:set("Moedas insuficientes para assar de novo")
-		end
-	end)
 end
 
 ------------------------------------------------------------------ bandeja de doces
@@ -662,9 +629,17 @@ function PastryPopup.init(playerGui: PlayerGui)
 						Size = UDim2.fromScale(0.1, 0.12),
 						BackgroundColor3 = Theme.Rose,
 						Text = "X",
+						-- depois que o doce entra no forno não dá pra desistir: o resultado vale
+						Visible = scope:Computed(function(use)
+							local s = use(status)
+							return s == "idle" or s == "flying"
+						end),
 						[Children] = scope:New("UIAspectRatioConstraint")({ AspectRatio = 1 }),
 						[OnEvent("Activated")] = function()
-							close(Quality.Skipped)
+							local s = peek(status)
+							if s == "idle" or s == "flying" then
+								close(Quality.Skipped)
+							end
 						end,
 					}),
 					tray,
@@ -710,51 +685,16 @@ function PastryPopup.init(playerGui: PlayerGui)
 					}),
 					button({
 						Name = "Main",
-						-- "Tirar!" tem a porta do forno e "Entregar" o prato pousando: sem pop
+						-- "Tirar!" tem a porta do forno e o som de acerto/erro: sem pop
 						[Fusion.Attribute("NoClickSound")] = true,
 						Position = UDim2.fromScale(0.44, 0.82),
-						Size = scope:Computed(function(use)
-							return if use(bad) then UDim2.fromScale(0.21, 0.14) else UDim2.fromScale(0.52, 0.14)
-						end),
+						Size = UDim2.fromScale(0.52, 0.14),
 						Visible = scope:Computed(function(use)
-							local s = use(status)
-							return s == "baking" or s == "done"
+							return use(status) == "baking"
 						end),
-						BackgroundColor3 = scope:Computed(function(use)
-							return if use(status) == "baking" then Theme.Rose else Theme.SageDark
-						end),
-						Text = scope:Computed(function(use)
-							return if use(status) == "baking" then "Tirar!" else "Entregar"
-						end),
-						[OnEvent("Activated")] = function()
-							if peek(status) == "baking" then
-								takeOut()
-							else
-								deliver()
-							end
-						end,
-					}),
-					button({
-						Name = "Retry",
-						Position = UDim2.fromScale(0.67, 0.82),
-						Size = UDim2.fromScale(0.29, 0.14),
-						Visible = scope:Computed(function(use)
-							return use(bad) or use(status) == "waiting"
-						end),
-						BackgroundColor3 = scope:Computed(function(use)
-							local id = use(pastryId)
-							local afford = id ~= "" and use(State.Money) >= Catalog.retryCost(id)
-							return if afford then Theme.Mustard else Theme.PaperShade
-						end),
-						TextColor3 = Theme.Ink,
-						Text = scope:Computed(function(use)
-							local id = use(pastryId)
-							if use(status) == "waiting" then
-								return "..."
-							end
-							return if id ~= "" then `Assar de novo -${Catalog.retryCost(id)}` else ""
-						end),
-						[OnEvent("Activated")] = retry,
+						BackgroundColor3 = Theme.Rose,
+						Text = "Tirar!",
+						[OnEvent("Activated")] = takeOut,
 					}),
 				},
 			}),
@@ -792,9 +732,6 @@ function PastryPopup.init(playerGui: PlayerGui)
 	-- o fundo escuro só segura os cliques: sem pop
 	local dim = gui:FindFirstChild("Dim") :: GuiButton
 	dim:SetAttribute("NoClickSound", true)
-	-- "Assar de novo" é uma compra: caixa registradora ou negação, não o pop
-	local retryButton = panel:FindFirstChild("Retry", true) :: GuiButton
-	retryButton:SetAttribute("NoClickSound", true)
 
 	RunService.RenderStepped:Connect(function()
 		if peek(status) ~= "baking" then
@@ -819,11 +756,10 @@ end
 
 -- Abre o pop-up para o doce pedido. onFinish recebe a Catalog.PastryQuality (Skipped = fechou no X)
 -- e o id do quitute que o jogador assou ("" se fechou no X): o servidor decide se era o certo.
--- onRetry cobra no servidor e chama done(ok) com a resposta.
-function PastryPopup.open(id: string, onFinish: (quality: number, baked: string) -> (), onRetry: (done: (ok: boolean) -> ()) -> ())
+-- Depois de "Tirar!" a entrega é automática (não tem assar de novo).
+function PastryPopup.open(id: string, onFinish: (quality: number, baked: string) -> ())
 	pastryId:set(id)
 	finishCallback = onFinish
-	retryCallback = onRetry
 	reset()
 	fillTray()
 	local oldIcon = titleIcon:FindFirstChild("Sprite")
@@ -843,7 +779,6 @@ end
 function PastryPopup.dismiss()
 	dragCard = nil
 	finishCallback = nil
-	retryCallback = nil
 	visible:set(false)
 end
 

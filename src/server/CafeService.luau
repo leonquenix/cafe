@@ -663,26 +663,6 @@ local function onPause(on: boolean, player: Player?)
 	end
 end
 
-local function onPastryRetry(orderId: number, player: Player?)
-	if not player then
-		return
-	end
-	local session = sessions[player]
-	local data = DataService.get(player)
-	local order = session and session.order
-	if not session or not data or not order or order.orderId ~= orderId or order.pastry == "" or order.pastryQuality ~= -1 then
-		return
-	end
-	local cost = Catalog.retryCost(order.pastry)
-	local ok = data.Money >= cost
-	if ok then
-		data.Money -= cost
-		session.earned = math.max(0, session.earned - cost)
-	end
-	Net.PastryRetryResult.sendTo({ orderId = orderId, ok = ok }, player)
-	sendState(player)
-end
-
 -- Resgata o próximo marco de conquista (Recipes.Milestones) de uma bebida ou de um doce
 local function onClaimMastery(id: string, player: Player?)
 	if not player then
@@ -869,7 +849,6 @@ function CafeService.start()
 	end)
 	Net.SubmitDrink.listen(onSubmit)
 	Net.PastryDone.listen(onPastryDone)
-	Net.PastryRetry.listen(onPastryRetry)
 	Net.Pause.listen(onPause)
 	Net.Buy.listen(onBuy)
 	Net.SetMenu.listen(onSetMenu)
