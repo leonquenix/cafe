@@ -1,10 +1,15 @@
 --!strict
 -- Pop-up do forno: quando o cliente pede doce, abre no centro da tela ANTES do preparo da bebida.
--- Arrastar o doce pedido até o forno -> o ponteiro corre pela barra -> "Tirar!" na hora certa.
+-- O jogador escolhe na bandeja qualquer quitute e arrasta (ou toca) até o forno -> o ponteiro
+-- corre pela barra -> "Tirar!" na hora certa. Se não for o quitute do pedido, o forno até assa,
+-- mas na entrega conta como pedido errado (o servidor compara), não importa o ponto.
 -- Zona verde = perfeito, amarela = ok, começo = cru, fim = queimado.
--- Perfeito ou ok é entregue sozinho e a janela fecha logo depois da mensagem.
--- Cru ou queimado ainda pode ser entregue (paga menos) ou assado de novo pagando (Catalog.retryCost).
--- O X fecha sem o doce: o cliente paga só a bebida.
+-- O ponteiro começa na velocidade base do quitute e acelera pela barra seguindo o perfil do
+-- quitute (Shared.OvenSpeedProfiles: 5 curvas, 3 quitutes em cada).
+-- Ao clicar "Tirar!" toca o som de acerto ou de erro, a mensagem aparece um instante e o doce é
+-- entregue sozinho, seja qual for o resultado (não dá pra assar de novo). O servidor aplica a punição:
+-- cru/queimado não paga o quitute; quitute errado conta como pedido errado.
+-- O X (só antes de o doce entrar no forno) fecha sem o doce: o cliente paga só a bebida.
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +20,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local OvenSpeedProfiles = require(ReplicatedStorage.Shared.OvenSpeedProfiles)
 local PixelArt = require(script.Parent.Parent.Art.PixelArt)
 local Sprites = require(script.Parent.Parent.Art.Sprites)
 local Pause = require(script.Parent.Parent.Pause)
@@ -29,10 +35,11 @@ local Quality = Catalog.PastryQuality
 local RAW_END = 0.5
 local PERFECT_START, PERFECT_END = 0.62, 0.82
 local BURN_START = 0.9
--- dificuldade: quando o ponteiro entra na 1ª zona amarela, a barra anda 15% mais rápido até o fim
-local YELLOW_SPEEDUP = 1.15
+-- dificuldade: a velocidade do ponteiro sobe ao longo da barra conforme o perfil do quitute
+-- (OvenSpeedProfiles), sempre partindo de 1.0x no começo de cada fornada
 
 local AUTO_DELIVER_DELAY = 0.8 -- tempo para ler "Perfeito!" / "Tá bom!" antes de entregar sozinho
+local BAD_DELIVER_DELAY = 1.6 -- cru, queimado ou quitute errado: um pouco mais pra ler o aviso
 
 -- No celular (toque sem mouse) os doces da bandeja ficam 35% maiores. As cartas já ocupam
 -- o máximo que cabe na bandeja, então o pop-up inteiro cresce 35% (sem passar da tela)
@@ -41,22 +48,22 @@ local ICON_SCALE = if UserInputService.TouchEnabled and not UserInputService.Mou
 local PANEL_MIN = Vector2.new(360, 260)
 local TRAY_PAD = math.round(6 * ICON_SCALE) -- espaços da bandeja crescem junto, pra proporção ficar igual
 
-type Status = "idle" | "flying" | "baking" | "done" | "waiting"
+type Status = "idle" | "flying" | "baking" | "done"
 
 local PastryPopup = {}
 
 local scope = Fusion.scoped(Fusion)
 local visible = scope:Value(false)
-local pastryId = scope:Value("")
+local pastryId = scope:Value("") -- quitute que o cliente pediu
+local bakedId = scope:Value("") -- quitute que o jogador escolheu e pôs no forno ("" = nenhum ainda)
 local status = scope:Value("idle" :: Status)
 local quality = scope:Value(Quality.Skipped)
 local needle = scope:Value(0)
 local message = scope:Value("")
-local bakeStart = 0
+local lastTick = 0 -- relógio (Pause.clock) do último passo do ponteiro
 local bakeToken = 0 -- muda a cada fornada, invalida entregas automáticas antigas
 
-local finishCallback: ((quality: number) -> ())? = nil
-local retryCallback: ((done: (ok: boolean) -> ()) -> ())? = nil
+local finishCallback: ((quality: number, baked: string) -> ())? = nil
 
 local gui: ScreenGui
 local dragGui: ScreenGui -- o doce arrastado fica numa tela própria, por cima de tudo
@@ -162,9 +169,10 @@ end
 
 ------------------------------------------------------------------ forno
 
-local function pastryName(): string
-	local id = peek(pastryId)
-	return if id ~= "" then Catalog.Pastries[id].Name else ""
+-- o quitute no forno não é o do pedido
+local function wrongPick(): boolean
+	local baked = peek(bakedId)
+	return baked ~= "" and baked ~= peek(pastryId)
 end
 
 local function showInOven(id: string?)
@@ -182,7 +190,10 @@ local function finish(q: number)
 	Sfx.play("OvenOut")
 	quality:set(q)
 	status:set("done")
-	if q == Quality.Perfect then
+	local wrong = wrongPick()
+	if wrong then
+		message:set("Não era esse quitute! Vai contar como pedido errado")
+	elseif q == Quality.Perfect then
 		message:set("Perfeito!")
 	elseif q == Quality.Ok then
 		message:set("Tá bom!")
@@ -192,18 +203,21 @@ local function finish(q: number)
 		message:set("Queimou! O cliente não vai pagar o quitute")
 	end
 	shake(panel)
-	if not Catalog.isBadPastry(q) then
-		local token = bakeToken
-		task.delay(AUTO_DELIVER_DELAY, function()
-			if token == bakeToken and peek(status) == "done" then
-				close(q)
-			end
-		end)
-	end
+	-- som do resultado: acerto (perfeito/ok com o quitute certo) ou erro (cru/queimado/quitute errado)
+	local bad = Catalog.isBadPastry(q) or wrong
+	Sfx.play(if bad then "BakeBad" else "BakeGood")
+	-- entrega sozinho depois de mostrar o resultado, certo ou errado
+	local token = bakeToken
+	task.delay(if bad then BAD_DELIVER_DELAY else AUTO_DELIVER_DELAY, function()
+		if token == bakeToken and peek(status) == "done" then
+			close(q)
+		end
+	end)
 end
 
-local function startBake()
-	showInOven(peek(pastryId))
+local function startBake(id: string)
+	bakedId:set(id)
+	showInOven(id)
 	-- assadeira entra na grade e a porta fecha
 	Sfx.play("OvenIn")
 	task.delay(0.25, function()
@@ -213,7 +227,7 @@ local function startBake()
 	end)
 	needle:set(0)
 	message:set("")
-	bakeStart = Pause.clock()
+	lastTick = Pause.clock()
 	status:set("baking")
 end
 
@@ -237,8 +251,9 @@ local function reset()
 	bakeToken += 1
 	status:set("idle")
 	quality:set(Quality.Skipped)
+	bakedId:set("")
 	needle:set(0)
-	message:set("Arraste o quitute até o forno")
+	message:set("Escolha o quitute e arraste até o forno")
 	showInOven(nil)
 end
 
@@ -253,43 +268,9 @@ function close(q: number)
 	end
 	local cb = finishCallback
 	finishCallback = nil
-	retryCallback = nil
 	if cb then
-		cb(q)
+		cb(q, if q ~= Quality.Skipped then peek(bakedId) else "")
 	end
-end
-
-local function deliver()
-	if peek(status) == "done" then
-		close(peek(quality))
-	end
-end
-
-local function retry()
-	if peek(status) ~= "done" or not Catalog.isBadPastry(peek(quality)) or not retryCallback then
-		return
-	end
-	if peek(State.Money) < Catalog.retryCost(peek(pastryId)) then
-		message:set("Moedas insuficientes para assar de novo")
-		shake(panel)
-		Sfx.play("Denied")
-		return
-	end
-	status:set("waiting")
-	retryCallback(function(ok)
-		if peek(status) ~= "waiting" then
-			return
-		end
-		if ok then
-			Sfx.play("Cash")
-			reset()
-			message:set("Mais uma chance! Arraste de novo")
-		else
-			Sfx.play("Denied")
-			status:set("done")
-			message:set("Moedas insuficientes para assar de novo")
-		end
-	end)
 end
 
 ------------------------------------------------------------------ bandeja de doces
@@ -310,14 +291,9 @@ local function makeGhost(id: string, card: GuiObject): Frame
 	return ghost
 end
 
--- Toque simples numa carta: o doce certo voa sozinho até o forno
+-- Toque simples numa carta: o doce escolhido voa sozinho até o forno (qualquer um, até o errado)
 local function tapCard(id: string, card: GuiObject)
 	if peek(status) ~= "idle" or dragMoved or (dragCard ~= nil and dragCard ~= card) then
-		return
-	end
-	if id ~= peek(pastryId) then
-		message:set(`Esse não! O pedido é {pastryName()}`)
-		shake(panel)
 		return
 	end
 	status:set("flying")
@@ -328,7 +304,7 @@ local function tapCard(id: string, card: GuiObject)
 	tween(ghost, 0.25, { Position = UDim2.fromOffset(to.X, to.Y) }).Completed:Once(function()
 		ghost:Destroy()
 		if peek(status) == "flying" and peek(visible) then
-			startBake()
+			startBake(id)
 		end
 	end)
 end
@@ -364,13 +340,9 @@ local function beginDrag(id: string, input: InputObject, card: GuiObject)
 			return
 		end
 		if peek(status) == "idle" and inside(ovenFrame, p, ovenFrame.AbsoluteSize.Y * 0.25) then
-			if id == peek(pastryId) then
-				ghost:Destroy()
-				startBake()
-				return
-			end
-			message:set(`Esse não! O pedido é {pastryName()}`)
-			shake(panel)
+			ghost:Destroy()
+			startBake(id)
+			return
 		end
 		local home = card.AbsolutePosition + card.AbsoluteSize / 2
 		tween(ghost, 0.2, { Position = UDim2.fromOffset(home.X, home.Y), Size = UDim2.fromOffset(0, 0) }).Completed:Once(function()
@@ -501,7 +473,9 @@ function PastryPopup.init(playerGui: PlayerGui)
 		return if use(status) == "baking" then 0.35 else 1
 	end)
 	local bad = scope:Computed(function(use)
-		return use(status) == "done" and Catalog.isBadPastry(use(quality))
+		local baked = use(bakedId)
+		local wrong = baked ~= "" and baked ~= use(pastryId)
+		return use(status) == "done" and (Catalog.isBadPastry(use(quality)) or wrong)
 	end)
 
 	local titleText = scope:Computed(function(use)
@@ -658,9 +632,17 @@ function PastryPopup.init(playerGui: PlayerGui)
 						Size = UDim2.fromScale(0.1, 0.12),
 						BackgroundColor3 = Theme.Rose,
 						Text = "X",
+						-- depois que o doce entra no forno não dá pra desistir: o resultado vale
+						Visible = scope:Computed(function(use)
+							local s = use(status)
+							return s == "idle" or s == "flying"
+						end),
 						[Children] = scope:New("UIAspectRatioConstraint")({ AspectRatio = 1 }),
 						[OnEvent("Activated")] = function()
-							close(Quality.Skipped)
+							local s = peek(status)
+							if s == "idle" or s == "flying" then
+								close(Quality.Skipped)
+							end
 						end,
 					}),
 					tray,
@@ -706,51 +688,16 @@ function PastryPopup.init(playerGui: PlayerGui)
 					}),
 					button({
 						Name = "Main",
-						-- "Tirar!" tem a porta do forno e "Entregar" o prato pousando: sem pop
+						-- "Tirar!" tem a porta do forno e o som de acerto/erro: sem pop
 						[Fusion.Attribute("NoClickSound")] = true,
 						Position = UDim2.fromScale(0.44, 0.82),
-						Size = scope:Computed(function(use)
-							return if use(bad) then UDim2.fromScale(0.21, 0.14) else UDim2.fromScale(0.52, 0.14)
-						end),
+						Size = UDim2.fromScale(0.52, 0.14),
 						Visible = scope:Computed(function(use)
-							local s = use(status)
-							return s == "baking" or s == "done"
+							return use(status) == "baking"
 						end),
-						BackgroundColor3 = scope:Computed(function(use)
-							return if use(status) == "baking" then Theme.Rose else Theme.SageDark
-						end),
-						Text = scope:Computed(function(use)
-							return if use(status) == "baking" then "Tirar!" else "Entregar"
-						end),
-						[OnEvent("Activated")] = function()
-							if peek(status) == "baking" then
-								takeOut()
-							else
-								deliver()
-							end
-						end,
-					}),
-					button({
-						Name = "Retry",
-						Position = UDim2.fromScale(0.67, 0.82),
-						Size = UDim2.fromScale(0.29, 0.14),
-						Visible = scope:Computed(function(use)
-							return use(bad) or use(status) == "waiting"
-						end),
-						BackgroundColor3 = scope:Computed(function(use)
-							local id = use(pastryId)
-							local afford = id ~= "" and use(State.Money) >= Catalog.retryCost(id)
-							return if afford then Theme.Mustard else Theme.PaperShade
-						end),
-						TextColor3 = Theme.Ink,
-						Text = scope:Computed(function(use)
-							local id = use(pastryId)
-							if use(status) == "waiting" then
-								return "..."
-							end
-							return if id ~= "" then `Assar de novo -${Catalog.retryCost(id)}` else ""
-						end),
-						[OnEvent("Activated")] = retry,
+						BackgroundColor3 = Theme.Rose,
+						Text = "Tirar!",
+						[OnEvent("Activated")] = takeOut,
 					}),
 				},
 			}),
@@ -788,22 +735,21 @@ function PastryPopup.init(playerGui: PlayerGui)
 	-- o fundo escuro só segura os cliques: sem pop
 	local dim = gui:FindFirstChild("Dim") :: GuiButton
 	dim:SetAttribute("NoClickSound", true)
-	-- "Assar de novo" é uma compra: caixa registradora ou negação, não o pop
-	local retryButton = panel:FindFirstChild("Retry", true) :: GuiButton
-	retryButton:SetAttribute("NoClickSound", true)
 
 	RunService.RenderStepped:Connect(function()
 		if peek(status) ~= "baking" then
 			return
 		end
-		local id = peek(pastryId)
+		local id = peek(bakedId)
 		if id == "" then
 			return
 		end
-		local t = (Pause.clock() - bakeStart) / Catalog.Pastries[id].BakeTime
-		if t > RAW_END then
-			t = RAW_END + (t - RAW_END) * YELLOW_SPEEDUP
-		end
+		-- integra a posição: velocidade base (1 / BakeTime) x multiplicador do perfil na posição atual
+		local now = Pause.clock()
+		local dt = math.max(now - lastTick, 0)
+		lastTick = now
+		local p = peek(needle)
+		local t = p + dt * OvenSpeedProfiles.multiplier(id, p) / Catalog.Pastries[id].BakeTime
 		needle:set(math.min(t, 1))
 		if t >= 1 then
 			finish(Quality.Burnt)
@@ -813,12 +759,12 @@ end
 
 ------------------------------------------------------------------ API pública
 
--- Abre o pop-up para o doce pedido. onFinish recebe a Catalog.PastryQuality (Skipped = fechou no X).
--- onRetry cobra no servidor e chama done(ok) com a resposta.
-function PastryPopup.open(id: string, onFinish: (quality: number) -> (), onRetry: (done: (ok: boolean) -> ()) -> ())
+-- Abre o pop-up para o doce pedido. onFinish recebe a Catalog.PastryQuality (Skipped = fechou no X)
+-- e o id do quitute que o jogador assou ("" se fechou no X): o servidor decide se era o certo.
+-- Depois de "Tirar!" a entrega é automática (não tem assar de novo).
+function PastryPopup.open(id: string, onFinish: (quality: number, baked: string) -> ())
 	pastryId:set(id)
 	finishCallback = onFinish
-	retryCallback = onRetry
 	reset()
 	fillTray()
 	local oldIcon = titleIcon:FindFirstChild("Sprite")
@@ -838,7 +784,6 @@ end
 function PastryPopup.dismiss()
 	dragCard = nil
 	finishCallback = nil
-	retryCallback = nil
 	visible:set(false)
 end
 
