@@ -3295,7 +3295,8 @@ BUILDERS.CarnivalCenterpiece = function(m)
 	end)
 end
 
--- Tiara de capetinha: tiara vermelha com dois chifrinhos na frente das orelhas (sem encostar nelas)
+-- Tiara de capetinha: tiara vermelha com dois chifrinhos saindo do alto da cabeça, entre as orelhas: grossos
+-- na base, subindo e afinando até a ponta, que curva de leve pra dentro
 BUILDERS.HalloweenCatHorns = function(m)
 	local S = CAT_S
 	local red, dark = rgb(220, 40, 48), rgb(150, 20, 30)
@@ -3307,11 +3308,16 @@ BUILDERS.HalloweenCatHorns = function(m)
 		part(m, Vector3.new(0.09, 0.26, 0.16) * S, at(-0.44, 0.3, -0.02), dark),
 		part(m, Vector3.new(0.09, 0.26, 0.16) * S, at(0.44, 0.3, -0.02), dark),
 	}
+	-- pontos do chifre (x a partir do meio da cabeça, y) e a grossura de cada trecho: da base (na tiara) até a ponta
+	local points = { { 0.09, 0.44 }, { 0.1, 0.56 }, { 0.095, 0.66 }, { 0.078, 0.75 } }
+	local widths = { 0.1, 0.08, 0.045 }
 	for _, sx in { -1, 1 } do
-		-- chifrinho de bloquinhos: três degraus afinando e curvando pra fora; fica na frente da orelha (z > 0.14)
-		for k, b in { { 0.13, 0.12, 0.5 }, { 0.1, 0.1, 0.6 }, { 0.06, 0.08, 0.69 } } do
-			local x = sx * (0.12 + k * 0.025)
-			table.insert(ps, part(m, Vector3.new(b[1], b[2], 0.1) * S, at(x, b[3], 0.2) * CFrame.Angles(0, 0, math.rad(-sx * 12 * k)), if k == 3 then dark else red))
+		for i = 1, #widths do
+			local a, b = points[i], points[i + 1]
+			local dx, dy = (b[1] - a[1]) * sx, b[2] - a[2]
+			local len = math.sqrt(dx * dx + dy * dy)
+			local cf = at(sx * (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0.02) * CFrame.Angles(0, 0, -math.atan2(dx, dy))
+			table.insert(ps, part(m, Vector3.new(widths[i], len * 1.15, widths[i]) * S, cf, if i == #widths then dark else red))
 		end
 	end
 	followCatHead(ps)
