@@ -626,7 +626,8 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 	end
 	for _, o in summary.orders do
 		if Recipes.Drinks[o.drink] then
-			addTile(o.drink, o.wrong, drinkGlass(o.drink), Recipes.Drinks[o.drink].Name)
+			-- quitute errado com a bebida certa: só o card do quitute fica vermelho
+			addTile(o.drink, o.wrong and o.problem ~= "WrongPastry", drinkGlass(o.drink), Recipes.Drinks[o.drink].Name)
 		end
 		if o.pastry and Catalog.Pastries[o.pastry] then
 			addTile(o.pastry, not o.pastryOk, pastryArt(o.pastry), Catalog.Pastries[o.pastry].Name)

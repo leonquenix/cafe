@@ -1,9 +1,11 @@
 --!strict
 -- Pop-up do forno: quando o cliente pede doce, abre no centro da tela ANTES do preparo da bebida.
--- Arrastar o doce pedido até o forno -> o ponteiro corre pela barra -> "Tirar!" na hora certa.
+-- O jogador escolhe na bandeja qualquer quitute e arrasta (ou toca) até o forno -> o ponteiro
+-- corre pela barra -> "Tirar!" na hora certa. Se não for o quitute do pedido, o forno até assa,
+-- mas na entrega conta como pedido errado (o servidor compara), não importa o ponto.
 -- Zona verde = perfeito, amarela = ok, começo = cru, fim = queimado.
 -- Perfeito ou ok é entregue sozinho e a janela fecha logo depois da mensagem.
--- Cru ou queimado ainda pode ser entregue (paga menos) ou assado de novo pagando (Catalog.retryCost).
+-- Cru, queimado ou quitute errado ainda pode ser entregue ou assado de novo pagando (Catalog.retryCost).
 -- O X fecha sem o doce: o cliente paga só a bebida.
 
 local GuiService = game:GetService("GuiService")
@@ -47,7 +49,8 @@ local PastryPopup = {}
 
 local scope = Fusion.scoped(Fusion)
 local visible = scope:Value(false)
-local pastryId = scope:Value("")
+local pastryId = scope:Value("") -- quitute que o cliente pediu
+local bakedId = scope:Value("") -- quitute que o jogador escolheu e pôs no forno ("" = nenhum ainda)
 local status = scope:Value("idle" :: Status)
 local quality = scope:Value(Quality.Skipped)
 local needle = scope:Value(0)
@@ -55,7 +58,7 @@ local message = scope:Value("")
 local bakeStart = 0
 local bakeToken = 0 -- muda a cada fornada, invalida entregas automáticas antigas
 
-local finishCallback: ((quality: number) -> ())? = nil
+local finishCallback: ((quality: number, baked: string) -> ())? = nil
 local retryCallback: ((done: (ok: boolean) -> ()) -> ())? = nil
 
 local gui: ScreenGui
@@ -162,9 +165,10 @@ end
 
 ------------------------------------------------------------------ forno
 
-local function pastryName(): string
-	local id = peek(pastryId)
-	return if id ~= "" then Catalog.Pastries[id].Name else ""
+-- o quitute no forno não é o do pedido
+local function wrongPick(): boolean
+	local baked = peek(bakedId)
+	return baked ~= "" and baked ~= peek(pastryId)
 end
 
 local function showInOven(id: string?)
@@ -182,7 +186,10 @@ local function finish(q: number)
 	Sfx.play("OvenOut")
 	quality:set(q)
 	status:set("done")
-	if q == Quality.Perfect then
+	local wrong = wrongPick()
+	if wrong then
+		message:set("Não era esse quitute! Vai contar como pedido errado")
+	elseif q == Quality.Perfect then
 		message:set("Perfeito!")
 	elseif q == Quality.Ok then
 		message:set("Tá bom!")
@@ -192,7 +199,7 @@ local function finish(q: number)
 		message:set("Queimou! O cliente não vai pagar o quitute")
 	end
 	shake(panel)
-	if not Catalog.isBadPastry(q) then
+	if not Catalog.isBadPastry(q) and not wrong then
 		local token = bakeToken
 		task.delay(AUTO_DELIVER_DELAY, function()
 			if token == bakeToken and peek(status) == "done" then
@@ -202,8 +209,9 @@ local function finish(q: number)
 	end
 end
 
-local function startBake()
-	showInOven(peek(pastryId))
+local function startBake(id: string)
+	bakedId:set(id)
+	showInOven(id)
 	-- assadeira entra na grade e a porta fecha
 	Sfx.play("OvenIn")
 	task.delay(0.25, function()
@@ -231,16 +239,17 @@ local function takeOut()
 	else
 		finish(Quality.Burnt)
 	end
-	-- som do resultado do clique: acerto (perfeito/ok) ou erro (cru/queimado)
-	Sfx.play(if Catalog.isBadPastry(peek(quality)) then "BakeBad" else "BakeGood")
+	-- som do resultado do clique: acerto (perfeito/ok) ou erro (cru/queimado/quitute errado)
+	Sfx.play(if Catalog.isBadPastry(peek(quality)) or wrongPick() then "BakeBad" else "BakeGood")
 end
 
 local function reset()
 	bakeToken += 1
 	status:set("idle")
 	quality:set(Quality.Skipped)
+	bakedId:set("")
 	needle:set(0)
-	message:set("Arraste o quitute até o forno")
+	message:set("Escolha o quitute e arraste até o forno")
 	showInOven(nil)
 end
 
@@ -257,7 +266,7 @@ function close(q: number)
 	finishCallback = nil
 	retryCallback = nil
 	if cb then
-		cb(q)
+		cb(q, if q ~= Quality.Skipped then peek(bakedId) else "")
 	end
 end
 
@@ -268,7 +277,7 @@ local function deliver()
 end
 
 local function retry()
-	if peek(status) ~= "done" or not Catalog.isBadPastry(peek(quality)) or not retryCallback then
+	if peek(status) ~= "done" or not (Catalog.isBadPastry(peek(quality)) or wrongPick()) or not retryCallback then
 		return
 	end
 	if peek(State.Money) < Catalog.retryCost(peek(pastryId)) then
@@ -312,14 +321,9 @@ local function makeGhost(id: string, card: GuiObject): Frame
 	return ghost
 end
 
--- Toque simples numa carta: o doce certo voa sozinho até o forno
+-- Toque simples numa carta: o doce escolhido voa sozinho até o forno (qualquer um, até o errado)
 local function tapCard(id: string, card: GuiObject)
 	if peek(status) ~= "idle" or dragMoved or (dragCard ~= nil and dragCard ~= card) then
-		return
-	end
-	if id ~= peek(pastryId) then
-		message:set(`Esse não! O pedido é {pastryName()}`)
-		shake(panel)
 		return
 	end
 	status:set("flying")
@@ -330,7 +334,7 @@ local function tapCard(id: string, card: GuiObject)
 	tween(ghost, 0.25, { Position = UDim2.fromOffset(to.X, to.Y) }).Completed:Once(function()
 		ghost:Destroy()
 		if peek(status) == "flying" and peek(visible) then
-			startBake()
+			startBake(id)
 		end
 	end)
 end
@@ -366,13 +370,9 @@ local function beginDrag(id: string, input: InputObject, card: GuiObject)
 			return
 		end
 		if peek(status) == "idle" and inside(ovenFrame, p, ovenFrame.AbsoluteSize.Y * 0.25) then
-			if id == peek(pastryId) then
-				ghost:Destroy()
-				startBake()
-				return
-			end
-			message:set(`Esse não! O pedido é {pastryName()}`)
-			shake(panel)
+			ghost:Destroy()
+			startBake(id)
+			return
 		end
 		local home = card.AbsolutePosition + card.AbsoluteSize / 2
 		tween(ghost, 0.2, { Position = UDim2.fromOffset(home.X, home.Y), Size = UDim2.fromOffset(0, 0) }).Completed:Once(function()
@@ -503,7 +503,9 @@ function PastryPopup.init(playerGui: PlayerGui)
 		return if use(status) == "baking" then 0.35 else 1
 	end)
 	local bad = scope:Computed(function(use)
-		return use(status) == "done" and Catalog.isBadPastry(use(quality))
+		local baked = use(bakedId)
+		local wrong = baked ~= "" and baked ~= use(pastryId)
+		return use(status) == "done" and (Catalog.isBadPastry(use(quality)) or wrong)
 	end)
 
 	local titleText = scope:Computed(function(use)
@@ -798,7 +800,7 @@ function PastryPopup.init(playerGui: PlayerGui)
 		if peek(status) ~= "baking" then
 			return
 		end
-		local id = peek(pastryId)
+		local id = peek(bakedId)
 		if id == "" then
 			return
 		end
@@ -815,9 +817,10 @@ end
 
 ------------------------------------------------------------------ API pública
 
--- Abre o pop-up para o doce pedido. onFinish recebe a Catalog.PastryQuality (Skipped = fechou no X).
+-- Abre o pop-up para o doce pedido. onFinish recebe a Catalog.PastryQuality (Skipped = fechou no X)
+-- e o id do quitute que o jogador assou ("" se fechou no X): o servidor decide se era o certo.
 -- onRetry cobra no servidor e chama done(ok) com a resposta.
-function PastryPopup.open(id: string, onFinish: (quality: number) -> (), onRetry: (done: (ok: boolean) -> ()) -> ())
+function PastryPopup.open(id: string, onFinish: (quality: number, baked: string) -> (), onRetry: (done: (ok: boolean) -> ()) -> ())
 	pastryId:set(id)
 	finishCallback = onFinish
 	retryCallback = onRetry

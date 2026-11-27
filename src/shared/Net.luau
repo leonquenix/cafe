@@ -45,6 +45,7 @@ return ByteNet.defineNamespace("Cafe", function()
 			value = ByteNet.struct({
 				orderId = ByteNet.uint16,
 				quality = ByteNet.uint8,
+				pastry = ByteNet.string, -- quitute que o jogador escolheu e assou ("" = fechou no X)
 			}),
 		}),
 		-- cliente -> servidor: pagar para assar o doce de novo (orderId)
@@ -63,7 +64,7 @@ return ByteNet.defineNamespace("Cafe", function()
 			value = ByteNet.struct({
 				orderId = ByteNet.uint16,
 				success = ByteNet.bool, -- false = servido errado (o cliente leva, mas não paga)
-				problem = ByteNet.string, -- o que estava errado (ver Recipes.orderProblem); com success: "NoPastry" | "RawPastry" | "BurntPastry"
+				problem = ByteNet.string, -- o que estava errado (ver Recipes.orderProblem); com success: "NoPastry" | "RawPastry" | "BurntPastry"; sem success também "WrongPastry"
 				earned = ByteNet.uint16,
 				tip = ByteNet.uint16,
 				tier = ByteNet.uint8,

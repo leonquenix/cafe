@@ -528,11 +528,11 @@ Net.OrderAssigned.listen(function(order)
 			minigame:open(drinkOnly)
 			return
 		end
-		PastryPopup.open(order.pastry, function(quality)
+		PastryPopup.open(order.pastry, function(quality, baked)
 			if currentOrder ~= order then
 				return
 			end
-			Net.PastryDone.send({ orderId = order.orderId, quality = quality })
+			Net.PastryDone.send({ orderId = order.orderId, quality = quality, pastry = baked })
 			if quality == Catalog.PastryQuality.Skipped then
 				Hud.toast("Sem o quitute: o cliente vai pagar só a bebida", Theme.Mustard)
 			end
@@ -594,7 +594,14 @@ Net.OrderResult.listen(function(result)
 		elseif result.problem == "Stirred" then
 			complaint, toast = "Pedi SEM mexer!", "Era sem mexer: sem pagamento"
 		end
-		if result.earned > 0 then
+		if result.problem == "WrongPastry" then
+			-- bebida certa, mas o quitute não era o pedido
+			complaint, toast = "Não pedi esse quitute!", "Quitute errado: pedido errado"
+			if result.earned > 0 then
+				toast ..= ", pagou só a bebida"
+				Hud.payout(result.earned, -1, 0)
+			end
+		elseif result.earned > 0 then
 			-- bebida errada, mas o doce veio: paga só o doce
 			complaint ..= " Mas o quitute tá bom."
 			toast = string.gsub(toast, "sem pagamento", "pagou só o quitute")
