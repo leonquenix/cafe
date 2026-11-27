@@ -18,6 +18,13 @@
         "$path": "src/server"
       }
     },
+    "StarterGui": {
+      "$properties": {
+        "ScreenOrientation": {
+          "Enum": 2
+        }
+      }
+    },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {

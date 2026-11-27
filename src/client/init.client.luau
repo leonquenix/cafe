@@ -5,6 +5,9 @@ local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+-- Força o jogo a rodar sempre em paisagem no mobile (gira entre as duas paisagens, nunca retrato).
+Players.LocalPlayer:WaitForChild("PlayerGui").ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor
+
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Characters = require(ReplicatedStorage.Shared.Characters)
