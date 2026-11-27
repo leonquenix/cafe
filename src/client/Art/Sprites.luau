@@ -2178,4 +2178,73 @@ Sprites.EasterCenterpiece = {
 	Palette = { o = OUTLINE, W = rgb(252, 252, 250), w = rgb(220, 222, 230), h = rgb(255, 255, 255), P = rgb(248, 172, 202), p = rgb(222, 120, 160) },
 } :: Sprite
 
+Sprites.CarnivalTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooPPYPPPoo.",
+		"oPPbPPPPYPPo",
+		"oPYPPgPPPPPo",
+		"oDPPPPYPPrDo",
+		"oDDPPPPPPDDo",
+		"oDDDDDDDDDDo",
+		"orYbgrYbgrYo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, P = rgb(244, 140, 190), D = rgb(222, 110, 166), Y = rgb(255, 214, 60), b = rgb(80, 190, 232), g = rgb(120, 210, 110), r = rgb(240, 92, 120), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.CarnivalCenterpiece = {
+	Rows = {
+		"....ooo.....",
+		".oo.oBo.oo..",
+		"oBGooGooGBo.",
+		".ooYYkYYoo..",
+		"..oYkYkYo...",
+		"...kYkYk....",
+		"....kkk.....",
+		"....oko.....",
+		"...oTTTo....",
+		"..oTYYYTo...",
+		"..oTTTTTo...",
+		"...ooooo....",
+	},
+	Palette = { o = OUTLINE, B = rgb(40, 110, 200), G = rgb(60, 150, 100), Y = rgb(70, 150, 96), k = rgb(196, 176, 120), T = rgb(36, 128, 140) },
+} :: Sprite
+
+Sprites.HalloweenCatHorns = {
+	Rows = {
+		"..o......o..",
+		".oRo....oRo.",
+		".oRo....oRo.",
+		"..oRo..oRo..",
+		".oooooooooo.",
+		".oGGGGGGGGo.",
+		".oGeGGGGeGo.",
+		".oGGGpGGGGo.",
+		"..oGGGGGGo..",
+		"...oooooo...",
+	},
+	Palette = { o = OUTLINE, R = rgb(220, 40, 48), G = rgb(160, 160, 172), e = rgb(40, 30, 30), p = rgb(240, 140, 150) },
+} :: Sprite
+
+Sprites.EasterCatEars = {
+	Rows = {
+		"...oo..oo...",
+		"..oWWooWWo..",
+		"..oWPooPWo..",
+		"..oWPooPWo..",
+		"..oWPooPWo..",
+		".oooooooooo.",
+		".oGGGGGGGGo.",
+		".oGeGGGGeGo.",
+		".oGGGpGGGGo.",
+		"..oGGGGGGo..",
+		"...oooooo...",
+	},
+	Palette = { o = OUTLINE, W = rgb(252, 250, 248), P = rgb(246, 176, 196), G = rgb(160, 160, 172), e = rgb(40, 30, 30), p = rgb(240, 140, 150) },
+} :: Sprite
+
 return Sprites

@@ -94,6 +94,10 @@ Decor.Focus = {
 	HalloweenCenterpiece = { Vector3.new(8.5, 6.8, 1.5), Vector3.new(14, 3.2, -5) },
 	ChristmasTablecloth = { Vector3.new(8.5, 6.8, 1.5), Vector3.new(14, 3.2, -5) },
 	ChristmasCenterpiece = { Vector3.new(8.5, 6.8, 1.5), Vector3.new(14, 3.2, -5) },
+	CarnivalTablecloth = { Vector3.new(8.5, 6.8, 1.5), Vector3.new(14, 3.2, -5) },
+	CarnivalCenterpiece = { Vector3.new(8.5, 6.8, 1.5), Vector3.new(14, 3.2, -5) },
+	HalloweenCatHorns = { Vector3.new(0.5, 7.2, 5.5), Vector3.new(-2.6, 5.8, 0) },
+	EasterCatEars = { Vector3.new(0.5, 7.2, 5.5), Vector3.new(-2.6, 5.8, 0) },
 } :: { [string]: { Vector3 } }
 
 local function part(parent: Instance, size: Vector3, cf: CFrame | Vector3, color: Color3, props: { [string]: any }?): BasePart
@@ -3218,6 +3222,127 @@ BUILDERS.ChristmasCenterpiece = function(m)
 			lights[i].Brightness = 0.3 + n * 0.25
 		end
 	end)
+end
+
+-- Carnaval: toalhas rosa (fundo), verde (direita) e azul (frente) com estrelinhas amarelas e confetes coloridos
+BUILDERS.CarnivalTablecloth = function(m)
+	local cloths = { rgb(244, 140, 190), rgb(110, 200, 130), rgb(110, 170, 240) }
+	local star = rgb(255, 214, 60)
+	forTables(m, function(pos, ti)
+		tablecloth(m, pos, {
+			Base = cloths[ti],
+			Skirt = function(k, row)
+				return if row == 2 then FESTA[k % #FESTA + 1] else nil -- barra colorida
+			end,
+		})
+		-- estrelinhas deitadas: cruz grande + cruz girada menor + miolo (brilho de 8 pontas, em bloquinhos)
+		for i, s in CLOTH_SCATTER do
+			if (i + ti) % 2 == 0 then
+				local cf = CFrame.new(pos + Vector3.new(s[1], CLOTH_TOP + 0.02, s[2])) * CFrame.Angles(0, math.rad(s[3]), 0)
+				part(m, Vector3.new(0.34, 0.03, 0.09), cf, star)
+				part(m, Vector3.new(0.09, 0.03, 0.34), cf, star)
+				part(m, Vector3.new(0.2, 0.034, 0.06), cf * CFrame.Angles(0, math.rad(45), 0), star)
+				part(m, Vector3.new(0.06, 0.034, 0.2), cf * CFrame.Angles(0, math.rad(45), 0), star)
+				part(m, Vector3.new(0.1, 0.038, 0.1), cf, rgb(255, 244, 170))
+			end
+		end
+		-- confetes: quadradinhos e bolinhas coloridas espalhados (fora do meio, onde fica o arranjo)
+		local rng = Random.new(ti * 17)
+		for i = 1, 26 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local r = rng:NextNumber(0.5, 1.8)
+			local p = pos + Vector3.new(math.cos(a) * r, CLOTH_TOP + 0.015, math.sin(a) * r)
+			local color = FESTA[i % #FESTA + 1]
+			if i % 3 == 0 then
+				flatDisc(m, p, 0.1, 0.03, color)
+			else
+				part(m, Vector3.new(0.09, 0.03, 0.09), CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), color)
+			end
+		end
+	end)
+end
+
+-- pena de pavão em pé num frame (frente = +Z): haste fininha, franjinha verde e o "olho" (verde, azul e miolo)
+local function peacockFeather(m: Model, base: Vector3, tip: Vector3)
+	beam(m, base, tip, 0.035, rgb(196, 176, 120))
+	local cf = faceCamera(tip)
+	local up = (tip - base).Unit
+	-- franjinha verde ao longo da parte de cima da haste
+	for k = 1, 3 do
+		local p = tip - up * (0.12 + k * 0.1)
+		local f = faceCamera(p)
+		part(m, Vector3.new(0.2 - k * 0.03, 0.06, 0.03), f, rgb(70, 150, 96))
+	end
+	disc(m, cf * CFrame.new(0, 0.05, 0), 0.3, 0.03, rgb(60, 150, 100)) -- verde de fora
+	disc(m, cf * CFrame.new(0, 0.05, 0.02), 0.2, 0.03, rgb(240, 196, 70)) -- anel dourado
+	disc(m, cf * CFrame.new(0, 0.04, 0.04), 0.14, 0.03, rgb(40, 110, 200)) -- azul
+	disc(m, cf * CFrame.new(0, 0.03, 0.06), 0.07, 0.03, rgb(30, 40, 90)) -- miolo
+end
+
+-- Carnaval: vaso com penas de pavão abertas em leque, no meio da mesa
+BUILDERS.CarnivalCenterpiece = function(m)
+	hideTableVases(m)
+	forTables(m, function(pos)
+		local base = pos + Vector3.new(0, TABLE_TOP, 0)
+		local mouth = blockVase(m, base, 1.05, rgb(36, 128, 140), rgb(24, 92, 104))
+		part(m, Vector3.new(0.49, 0.04, 0.49), base + Vector3.new(0, 0.21, 0), GOLD) -- faixa dourada
+		local cf = faceCamera(mouth)
+		-- { inclinação pro lado, altura }: a do meio é a mais alta
+		for _, f in { { -0.42, 0.85 }, { -0.2, 1.05 }, { 0, 1.2 }, { 0.2, 1.05 }, { 0.42, 0.85 } } do
+			local tip = (cf * CFrame.new(f[1], f[2], -0.04 + math.abs(f[1]) * 0.1)).Position
+			peacockFeather(m, mouth - Vector3.new(0, 0.08, 0), tip)
+		end
+	end)
+end
+
+-- Tiara de capetinha: tiara vermelha com dois chifrinhos na frente das orelhas (sem encostar nelas)
+BUILDERS.HalloweenCatHorns = function(m)
+	local S = CAT_S
+	local red, dark = rgb(220, 40, 48), rgb(150, 20, 30)
+	local function at(x: number, y: number, z: number): CFrame
+		return CAT_TOP * CFrame.new(x * S, y * S, z * S)
+	end
+	local ps = {
+		part(m, Vector3.new(0.86, 0.09, 0.16) * S, at(0, 0.42, -0.02), dark), -- tiara
+		part(m, Vector3.new(0.09, 0.26, 0.16) * S, at(-0.44, 0.3, -0.02), dark),
+		part(m, Vector3.new(0.09, 0.26, 0.16) * S, at(0.44, 0.3, -0.02), dark),
+	}
+	for _, sx in { -1, 1 } do
+		-- chifrinho de bloquinhos: três degraus afinando e curvando pra fora; fica na frente da orelha (z > 0.14)
+		for k, b in { { 0.13, 0.12, 0.5 }, { 0.1, 0.1, 0.6 }, { 0.06, 0.08, 0.69 } } do
+			local x = sx * (0.12 + k * 0.025)
+			table.insert(ps, part(m, Vector3.new(b[1], b[2], 0.1) * S, at(x, b[3], 0.2) * CFrame.Angles(0, 0, math.rad(-sx * 12 * k)), if k == 3 then dark else red))
+		end
+	end
+	followCatHead(ps)
+end
+
+-- Tiara de coelhinho: tiara branca com duas orelhas compridas atrás das orelhas do gato (a da direita dobradinha)
+BUILDERS.EasterCatEars = function(m)
+	local S = CAT_S
+	local white, pink = rgb(252, 250, 248), rgb(246, 176, 196)
+	local function at(x: number, y: number, z: number): CFrame
+		return CAT_TOP * CFrame.new(x * S, y * S, z * S)
+	end
+	local ps = {
+		part(m, Vector3.new(0.86, 0.09, 0.16) * S, at(0, 0.42, -0.04), white), -- tiara
+		part(m, Vector3.new(0.09, 0.26, 0.16) * S, at(-0.44, 0.3, -0.04), white),
+		part(m, Vector3.new(0.09, 0.26, 0.16) * S, at(0.44, 0.3, -0.04), white),
+	}
+	for _, sx in { -1, 1 } do
+		-- orelha atrás da orelha do gato (z < -0.12), um pouco inclinada pra fora
+		local root = at(sx * 0.13, 0.5, -0.18) * CFrame.Angles(0, 0, math.rad(-sx * 10))
+		table.insert(ps, part(m, Vector3.new(0.16, 0.5, 0.08) * S, root * CFrame.new(0, 0.25 * S, 0), white))
+		table.insert(ps, part(m, Vector3.new(0.08, 0.36, 0.02) * S, root * CFrame.new(0, 0.27 * S, 0.05 * S), pink))
+		if sx == 1 then
+			-- pontinha dobrada pra frente
+			local fold = root * CFrame.new(0, 0.5 * S, 0) * CFrame.Angles(math.rad(70), 0, 0)
+			table.insert(ps, part(m, Vector3.new(0.16, 0.22, 0.08) * S, fold * CFrame.new(0, 0.1 * S, 0), white))
+		else
+			table.insert(ps, part(m, Vector3.new(0.12, 0.14, 0.08) * S, root * CFrame.new(0, 0.55 * S, 0), white))
+		end
+	end
+	followCatHead(ps)
 end
 
 local function build(id: string): Model
