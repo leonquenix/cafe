@@ -3295,8 +3295,8 @@ BUILDERS.CarnivalCenterpiece = function(m)
 	end)
 end
 
--- Tiara de capetinha: tiara vermelha com dois chifrinhos saindo do alto da cabeça, entre as orelhas: grossos
--- na base, subindo e afinando até a ponta, que curva de leve pra dentro
+-- Tiara de capetinha: tiara vermelha com dois chifrinhos nas pontas da tiara, do lado de fora das orelhas (sem
+-- encostar nelas): grossos na base, subindo e afinando até a ponta, que curva de leve pra dentro
 BUILDERS.HalloweenCatHorns = function(m)
 	local S = CAT_S
 	local red, dark = rgb(220, 40, 48), rgb(150, 20, 30)
@@ -3309,8 +3309,8 @@ BUILDERS.HalloweenCatHorns = function(m)
 		part(m, Vector3.new(0.09, 0.26, 0.16) * S, at(0.44, 0.3, -0.02), dark),
 	}
 	-- pontos do chifre (x a partir do meio da cabeça, y) e a grossura de cada trecho: da base (na tiara) até a ponta
-	local points = { { 0.09, 0.44 }, { 0.1, 0.56 }, { 0.095, 0.66 }, { 0.078, 0.75 } }
-	local widths = { 0.1, 0.08, 0.045 }
+	local points = { { 0.41, 0.44 }, { 0.42, 0.56 }, { 0.415, 0.66 }, { 0.395, 0.75 } }
+	local widths = { 0.09, 0.075, 0.045 }
 	for _, sx in { -1, 1 } do
 		for i = 1, #widths do
 			local a, b = points[i], points[i + 1]
