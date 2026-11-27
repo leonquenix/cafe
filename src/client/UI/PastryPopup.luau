@@ -231,6 +231,8 @@ local function takeOut()
 	else
 		finish(Quality.Burnt)
 	end
+	-- som do resultado do clique: acerto (perfeito/ok) ou erro (cru/queimado)
+	Sfx.play(if Catalog.isBadPastry(peek(quality)) then "BakeBad" else "BakeGood")
 end
 
 local function reset()
