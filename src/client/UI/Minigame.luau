@@ -1189,6 +1189,7 @@ function Minigame.open(self: any, order: Order)
 	-- o copo só aparece quando o pedido começa: cai de cima depois que o painel entra
 	self.glassHolder.Position = UDim2.fromScale(0.5, -0.6)
 	self.glassHolder.Rotation = 0
+	self.glassHolder.Visible = true
 	self.glassScale.Scale = 1
 	task.delay(0.2, function()
 		if self.order == order then
@@ -1257,6 +1258,7 @@ function Minigame.openFree(self: any)
 	self.pastryId:set("")
 	self.pastryQuality:set(0)
 	resetGlass(self)
+	self.glassHolder.Visible = true
 	self.phase:set("Making")
 end
 
@@ -1267,6 +1269,8 @@ function Minigame.close(self: any)
 		if peek(self.phase) == "Idle" then
 			self.free:set(false)
 			resetGlass(self)
+			-- painel fechado: o copo fica escondido até o próximo open()/openFree()
+			self.glassHolder.Visible = false
 		end
 	end)
 end
@@ -1320,6 +1324,11 @@ function Minigame.serveDone(self: any, correct: boolean)
 		if self.order == order then
 			self.order = nil
 			self.phase:set("Idle")
+			-- o copo ficava em (-0.8, -1.6), fora do painel, e aparecia no canto superior
+			-- direito da tela com o painel fechado (menu, andando, editando temas)
+			holder.Visible = false
+			holder.Position = UDim2.fromScale(0.5, -0.6)
+			holder.Rotation = 0
 		end
 	end)
 end
