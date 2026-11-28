@@ -632,9 +632,10 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 			addTile(o.pastry, not o.pastryOk, pastryArt(o.pastry), Catalog.Pastries[o.pastry].Name)
 		end
 	end
-	-- 7 por linha em 2 linhas; com mais itens, mais colunas e cards menores até tudo caber
+	-- 7 por linha em até 3 linhas (a grade desce até o fim do card: o nível fica embaixo dos comentários);
+	-- com mais itens, mais colunas e cards menores até tudo caber
 	local gridCols = 7
-	while math.ceil(#tiles / gridCols) * 0.51 * 7 / gridCols > 1 do
+	while math.ceil(#tiles / gridCols) * 0.311 * 7 / gridCols > 1 do
 		gridCols += 1
 	end
 	local gridShrink = 7 / gridCols
@@ -728,7 +729,7 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 		Name = "Next",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.fromScale(1, 0.5),
-		Size = UDim2.fromScale(0.3, 0.72),
+		Size = UDim2.fromScale(0.26, 0.72),
 		BackgroundColor3 = Theme.SageDark,
 		Font = Theme.Font,
 		TextScaled = true,
@@ -837,11 +838,12 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 								Name = "Drinks",
 								BackgroundTransparency = 1,
 								Position = UDim2.fromScale(0, 0.46),
-								Size = UDim2.fromScale(1, 0.54),
+								-- passa da coluna e vai até o fim do card (o rodapé da esquerda ficou livre)
+								Size = UDim2.fromScale(1, 0.884),
 								[Children] = {
 									scope:New("UIGridLayout")({
-										CellSize = UDim2.fromScale(0.13 * gridShrink, 0.47 * gridShrink),
-										CellPadding = UDim2.fromScale(0.015 * gridShrink, 0.04 * gridShrink),
+										CellSize = UDim2.fromScale(0.13 * gridShrink, 0.287 * gridShrink),
+										CellPadding = UDim2.fromScale(0.015 * gridShrink, 0.024 * gridShrink),
 										SortOrder = Enum.SortOrder.LayoutOrder,
 									}),
 									tiles,
@@ -875,7 +877,8 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 							}),
 						},
 					}),
-					-- rodapé: XP + botão
+					-- rodapé: XP + botão, os dois embaixo dos comentários (mesmo começo e mesmo fim da coluna da
+					-- direita), deixando o lado esquerdo livre para a grade de entregues
 					scope:New("Frame")({
 						Name = "Footer",
 						BackgroundTransparency = 1,
@@ -886,20 +889,20 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 								Name = "XP",
 								BackgroundColor3 = Theme.Paper,
 								AnchorPoint = Vector2.new(0, 0.5),
-								Position = UDim2.fromScale(0, 0.5),
-								Size = UDim2.fromScale(0.42, 1),
+								Position = UDim2.fromScale(0.52, 0.5),
+								Size = UDim2.fromScale(0.2, 0.86),
 								[Children] = {
 									xpCup(scope, xpFill, xpLevel, levelBadgeScale),
 									label(scope, scope:Computed(function(use)
 										return `Nível {use(xpLevel)}`
 									end), {
-										Position = UDim2.fromScale(0.36, 0.16),
-										Size = UDim2.fromScale(0.6, 0.36),
+										Position = UDim2.fromScale(0.54, 0.16),
+										Size = UDim2.fromScale(0.42, 0.36),
 										TextXAlignment = Enum.TextXAlignment.Left,
 									}),
 									label(scope, xpText, {
-										Position = UDim2.fromScale(0.36, 0.56),
-										Size = UDim2.fromScale(0.6, 0.28),
+										Position = UDim2.fromScale(0.54, 0.56),
+										Size = UDim2.fromScale(0.42, 0.28),
 										TextXAlignment = Enum.TextXAlignment.Left,
 										TextColor3 = Theme.SageDark,
 									}),
