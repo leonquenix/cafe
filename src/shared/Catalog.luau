@@ -44,8 +44,8 @@ Catalog.Upgrades = {
 		Description = "Os ingredientes despejam mais rápido.",
 		Icon = "Coffee",
 		Costs = { 80, 200, 450, 900, 1600 },
-		Level = 1,
-		TierLevels = { [4] = 14, [5] = 27 },
+		Level = 4,
+		TierLevels = { [4] = 29, [5] = 50 },
 	},
 	Whisk = {
 		Id = "Whisk",
@@ -53,8 +53,8 @@ Catalog.Upgrades = {
 		Description = "Menos voltas para misturar.",
 		Icon = "Spoon",
 		Costs = { 60, 160, 380, 750, 1400 },
-		Level = 1,
-		TierLevels = { [4] = 18, [5] = 28 },
+		Level = 5,
+		TierLevels = { [4] = 37, [5] = 51 },
 	},
 	TipJar = {
 		Id = "TipJar",
@@ -62,13 +62,13 @@ Catalog.Upgrades = {
 		Description = "Clientes Relâmpago deixam gorjeta.",
 		Icon = "Coin",
 		Costs = { 100, 250, 500, 1000, 1800 },
-		Level = 4,
-		TierLevels = { [4] = 24, [5] = 30 },
+		Level = 10,
+		TierLevels = { [4] = 45, [5] = 53 },
 	},
 } :: { [string]: Upgrade }
 
--- ordem de desbloqueio dos doces: cookie e brownie no nível 3 e depois espaçando até o 28
--- (5, 6, 7, 8, 10, 12, 13, 15, 18, 20, 24, 26 e 28).
+-- ordem de desbloqueio dos doces: cookie no nível 3 e depois espaçando até o 51
+-- (7, 10, 13, 14, 16, 20, 25, 27, 32, 38, 41, 45, 48 e 51).
 -- Cost e Price sobem junto com a ordem e o BakeTime cai (os últimos assam mais rápido, mais difícil de acertar).
 -- o Icon tem que ter o mesmo nome do Id (o balão do pedido desenha Sprites[id])
 Catalog.PastryOrder = {
@@ -90,20 +90,20 @@ Catalog.PastryOrder = {
 }
 Catalog.Pastries = {
 	Cookie = { Id = "Cookie", Name = "Cookie", Icon = "Cookie", Cost = 120, Price = 6, Level = 3, BakeTime = 3.2 },
-	Brownie = { Id = "Brownie", Name = "Brownie", Icon = "Brownie", Cost = 150, Price = 7, Level = 3, BakeTime = 3.2 },
-	Cupcake = { Id = "Cupcake", Name = "Cupcake", Icon = "Cupcake", Cost = 170, Price = 8, Level = 5, BakeTime = 3.1 },
-	Beliscao = { Id = "Beliscao", Name = "Beliscão de goiabada", Icon = "Beliscao", Cost = 200, Price = 9, Level = 6, BakeTime = 3.0 },
-	CornCake = { Id = "CornCake", Name = "Bolo de fubá", Icon = "CornCake", Cost = 230, Price = 10, Level = 7, BakeTime = 2.9 },
-	Esfirra = { Id = "Esfirra", Name = "Esfirra", Icon = "Esfirra", Cost = 250, Price = 10, Level = 8, BakeTime = 2.8 },
-	Pudim = { Id = "Pudim", Name = "Pudim", Icon = "Pudim", Cost = 280, Price = 11, Level = 10, BakeTime = 2.8 },
-	StrawberryTart = { Id = "StrawberryTart", Name = "Torta de morango", Icon = "StrawberryTart", Cost = 290, Price = 11, Level = 12, BakeTime = 2.8 },
-	Madeleines = { Id = "Madeleines", Name = "Madeleines", Icon = "Madeleines", Cost = 300, Price = 11, Level = 13, BakeTime = 2.8 },
-	Empada = { Id = "Empada", Name = "Empada", Icon = "Empada", Cost = 350, Price = 13, Level = 15, BakeTime = 2.6 },
-	CarrotCake = { Id = "CarrotCake", Name = "Bolo de cenoura", Icon = "CarrotCake", Cost = 380, Price = 13, Level = 18, BakeTime = 2.5 },
-	Croissant = { Id = "Croissant", Name = "Croissant", Icon = "Croissant", Cost = 400, Price = 14, Level = 20, BakeTime = 2.4 },
-	Rocambole = { Id = "Rocambole", Name = "Rocambole", Icon = "Rocambole", Cost = 450, Price = 15, Level = 24, BakeTime = 2.4 },
-	Strudel = { Id = "Strudel", Name = "Strudel", Icon = "Strudel", Cost = 470, Price = 15, Level = 26, BakeTime = 2.3 },
-	PaoDeQueijo = { Id = "PaoDeQueijo", Name = "Pão de queijo", Icon = "PaoDeQueijo", Cost = 500, Price = 16, Level = 28, BakeTime = 2.2 },
+	Brownie = { Id = "Brownie", Name = "Brownie", Icon = "Brownie", Cost = 150, Price = 7, Level = 7, BakeTime = 3.2 },
+	Cupcake = { Id = "Cupcake", Name = "Cupcake", Icon = "Cupcake", Cost = 170, Price = 8, Level = 10, BakeTime = 3.1 },
+	Beliscao = { Id = "Beliscao", Name = "Beliscão de goiabada", Icon = "Beliscao", Cost = 200, Price = 9, Level = 13, BakeTime = 3.0 },
+	CornCake = { Id = "CornCake", Name = "Bolo de fubá", Icon = "CornCake", Cost = 230, Price = 10, Level = 14, BakeTime = 2.9 },
+	Esfirra = { Id = "Esfirra", Name = "Esfirra", Icon = "Esfirra", Cost = 250, Price = 10, Level = 16, BakeTime = 2.8 },
+	Pudim = { Id = "Pudim", Name = "Pudim", Icon = "Pudim", Cost = 280, Price = 11, Level = 20, BakeTime = 2.8 },
+	StrawberryTart = { Id = "StrawberryTart", Name = "Torta de morango", Icon = "StrawberryTart", Cost = 290, Price = 11, Level = 25, BakeTime = 2.8 },
+	Madeleines = { Id = "Madeleines", Name = "Madeleines", Icon = "Madeleines", Cost = 300, Price = 11, Level = 27, BakeTime = 2.8 },
+	Empada = { Id = "Empada", Name = "Empada", Icon = "Empada", Cost = 350, Price = 13, Level = 32, BakeTime = 2.6 },
+	CarrotCake = { Id = "CarrotCake", Name = "Bolo de cenoura", Icon = "CarrotCake", Cost = 380, Price = 13, Level = 38, BakeTime = 2.5 },
+	Croissant = { Id = "Croissant", Name = "Croissant", Icon = "Croissant", Cost = 400, Price = 14, Level = 41, BakeTime = 2.4 },
+	Rocambole = { Id = "Rocambole", Name = "Rocambole", Icon = "Rocambole", Cost = 450, Price = 15, Level = 45, BakeTime = 2.4 },
+	Strudel = { Id = "Strudel", Name = "Strudel", Icon = "Strudel", Cost = 470, Price = 15, Level = 48, BakeTime = 2.3 },
+	PaoDeQueijo = { Id = "PaoDeQueijo", Name = "Pão de queijo", Icon = "PaoDeQueijo", Cost = 500, Price = 16, Level = 51, BakeTime = 2.2 },
 } :: { [string]: Pastry }
 
 Catalog.DecorOrder = {
@@ -174,7 +174,7 @@ Catalog.DecorOrder = {
 	"JuninaCenterpiece",
 }
 Catalog.Decor = {
-	Rug = { Id = "Rug", Name = "Tapete de Lã", Description = "Quentinho pros pés.", Icon = "Rug", Cost = 80, Cozy = 1, Level = 1, Slot = "Rug" },
+	Rug = { Id = "Rug", Name = "Tapete de Lã", Description = "Quentinho pros pés.", Icon = "Rug", Cost = 80, Cozy = 1, Level = 6, Slot = "Rug" },
 	HangingPlants = {
 		Id = "HangingPlants",
 		Name = "Plantas Pendentes",
@@ -182,13 +182,13 @@ Catalog.Decor = {
 		Icon = "HangingPlant",
 		Cost = 90,
 		Cozy = 1,
-		Level = 1,
+		Level = 7,
 	},
-	Paintings = { Id = "Paintings", Name = "Galeria de Quadros", Description = "Arte local na parede.", Icon = "Painting", Cost = 120, Cozy = 1, Level = 3 },
-	Cat = { Id = "Cat", Name = "Gatinho da Vitrine", Description = "Dorme em cima dos docinhos.", Icon = "Cat", Cost = 150, Cozy = 2, Level = 2 },
-	Lanterns = { Id = "Lanterns", Name = "Lanternas de Papel", Description = "Luz suave e colorida.", Icon = "Lantern", Cost = 160, Cozy = 2, Level = 5 },
-	Record = { Id = "Record", Name = "Vitrola", Description = "Um jazz baixinho no ar.", Icon = "Record", Cost = 220, Cozy = 2, Level = 5 },
-	Stove = { Id = "Stove", Name = "Fogão a Lenha", Description = "Estalinhos e calor de vó.", Icon = "Stove", Cost = 400, Cozy = 3, Level = 7 },
+	Paintings = { Id = "Paintings", Name = "Galeria de Quadros", Description = "Arte local na parede.", Icon = "Painting", Cost = 120, Cozy = 1, Level = 9 },
+	Cat = { Id = "Cat", Name = "Gatinho da Vitrine", Description = "Dorme em cima dos docinhos.", Icon = "Cat", Cost = 150, Cozy = 2, Level = 5 },
+	Lanterns = { Id = "Lanterns", Name = "Lanternas de Papel", Description = "Luz suave e colorida.", Icon = "Lantern", Cost = 160, Cozy = 2, Level = 11 },
+	Record = { Id = "Record", Name = "Vitrola", Description = "Um jazz baixinho no ar.", Icon = "Record", Cost = 220, Cozy = 2, Level = 11 },
+	Stove = { Id = "Stove", Name = "Fogão a Lenha", Description = "Estalinhos e calor de vó.", Icon = "Stove", Cost = 400, Cozy = 3, Level = 15 },
 	-- festas: cada enfeite é comprado separado e pode ser ligado/desligado na loja (perfil DecorHidden)
 	-- precisa do gatinho da vitrine (Requires): a tiara vai na cabeça dele
 	EasterCatEars = {
@@ -198,7 +198,7 @@ Catalog.Decor = {
 		Icon = "EasterCatEars",
 		Cost = 200,
 		Cozy = 1,
-		Level = 11,
+		Level = 24,
 		Group = "Easter",
 		Requires = "Cat",
 		Slot = "CatHat",
@@ -210,7 +210,7 @@ Catalog.Decor = {
 		Icon = "EasterBasket",
 		Cost = 220,
 		Cozy = 1,
-		Level = 11,
+		Level = 24,
 		Group = "Easter",
 	},
 	EasterWreath = {
@@ -220,7 +220,7 @@ Catalog.Decor = {
 		Icon = "EasterWreath",
 		Cost = 260,
 		Cozy = 1,
-		Level = 12,
+		Level = 26,
 		Group = "Easter",
 	},
 	EasterBunting = {
@@ -230,7 +230,7 @@ Catalog.Decor = {
 		Icon = "EasterBunting",
 		Cost = 300,
 		Cozy = 1,
-		Level = 13,
+		Level = 27,
 		Group = "Easter",
 	},
 	EasterPlantBunny = {
@@ -240,7 +240,7 @@ Catalog.Decor = {
 		Icon = "EasterPlantBunny",
 		Cost = 280,
 		Cozy = 1,
-		Level = 13,
+		Level = 28,
 		Group = "Easter",
 	},
 	EasterWindowGarland = {
@@ -250,7 +250,7 @@ Catalog.Decor = {
 		Icon = "EasterWindowGarland",
 		Cost = 340,
 		Cozy = 1,
-		Level = 14,
+		Level = 30,
 		Group = "Easter",
 	},
 	EasterFootprints = {
@@ -260,7 +260,7 @@ Catalog.Decor = {
 		Icon = "EasterFootprints",
 		Cost = 240,
 		Cozy = 1,
-		Level = 12,
+		Level = 26,
 		Group = "Easter",
 	},
 	EasterTablecloth = {
@@ -270,7 +270,7 @@ Catalog.Decor = {
 		Icon = "EasterTablecloth",
 		Cost = 280,
 		Cozy = 1,
-		Level = 13,
+		Level = 28,
 		Group = "Easter",
 		Slot = "Tablecloth",
 	},
@@ -281,7 +281,7 @@ Catalog.Decor = {
 		Icon = "EasterCenterpiece",
 		Cost = 260,
 		Cozy = 1,
-		Level = 14,
+		Level = 30,
 		Group = "Easter",
 		Slot = "TableCenter",
 	},
@@ -292,7 +292,7 @@ Catalog.Decor = {
 		Icon = "HalloweenCatHorns",
 		Cost = 200,
 		Cozy = 1,
-		Level = 16,
+		Level = 34,
 		Group = "Halloween",
 		Requires = "Cat",
 		Slot = "CatHat",
@@ -305,7 +305,7 @@ Catalog.Decor = {
 		Icon = "HalloweenWebs",
 		Cost = 220,
 		Cozy = 1,
-		Level = 16,
+		Level = 34,
 		Group = "Halloween",
 	},
 	HalloweenWall = {
@@ -315,7 +315,7 @@ Catalog.Decor = {
 		Icon = "HalloweenWall",
 		Cost = 280,
 		Cozy = 1,
-		Level = 16,
+		Level = 35,
 		Group = "Halloween",
 	},
 	HalloweenPumpkins = {
@@ -325,7 +325,7 @@ Catalog.Decor = {
 		Icon = "HalloweenPumpkins",
 		Cost = 320,
 		Cozy = 1,
-		Level = 17,
+		Level = 36,
 		Group = "Halloween",
 	},
 	HalloweenGhosts = {
@@ -335,7 +335,7 @@ Catalog.Decor = {
 		Icon = "HalloweenGhosts",
 		Cost = 360,
 		Cozy = 1,
-		Level = 19,
+		Level = 39,
 		Group = "Halloween",
 	},
 	HalloweenZombieHand = {
@@ -345,7 +345,7 @@ Catalog.Decor = {
 		Icon = "HalloweenZombieHand",
 		Cost = 300,
 		Cozy = 1,
-		Level = 19,
+		Level = 40,
 		Group = "Halloween",
 	},
 	HalloweenMummy = {
@@ -355,7 +355,7 @@ Catalog.Decor = {
 		Icon = "HalloweenMummy",
 		Cost = 400,
 		Cozy = 1,
-		Level = 20,
+		Level = 41,
 		Group = "Halloween",
 	},
 	HalloweenTablecloth = {
@@ -365,7 +365,7 @@ Catalog.Decor = {
 		Icon = "HalloweenTablecloth",
 		Cost = 300,
 		Cozy = 1,
-		Level = 18,
+		Level = 38,
 		Group = "Halloween",
 		Slot = "Tablecloth",
 	},
@@ -376,7 +376,7 @@ Catalog.Decor = {
 		Icon = "HalloweenCenterpiece",
 		Cost = 280,
 		Cozy = 1,
-		Level = 19,
+		Level = 40,
 		Group = "Halloween",
 		Slot = "TableCenter",
 	},
@@ -388,7 +388,7 @@ Catalog.Decor = {
 		Icon = "ChristmasCatHat",
 		Cost = 200,
 		Cozy = 1,
-		Level = 23,
+		Level = 44,
 		Group = "Christmas",
 		Requires = "Cat",
 		Slot = "CatHat",
@@ -400,7 +400,7 @@ Catalog.Decor = {
 		Icon = "ChristmasWreath",
 		Cost = 300,
 		Cozy = 1,
-		Level = 23,
+		Level = 44,
 		Group = "Christmas",
 	},
 	ChristmasCandles = {
@@ -410,7 +410,7 @@ Catalog.Decor = {
 		Icon = "ChristmasCandles",
 		Cost = 260,
 		Cozy = 1,
-		Level = 24,
+		Level = 46,
 		Group = "Christmas",
 	},
 	ChristmasGarland = {
@@ -420,7 +420,7 @@ Catalog.Decor = {
 		Icon = "ChristmasGarland",
 		Cost = 380,
 		Cozy = 1,
-		Level = 25,
+		Level = 46,
 		Group = "Christmas",
 	},
 	ChristmasRug = {
@@ -430,7 +430,7 @@ Catalog.Decor = {
 		Icon = "ChristmasRug",
 		Cost = 320,
 		Cozy = 1,
-		Level = 26,
+		Level = 48,
 		Group = "Christmas",
 		Slot = "Rug",
 	},
@@ -441,7 +441,7 @@ Catalog.Decor = {
 		Icon = "ChristmasTree",
 		Cost = 550,
 		Cozy = 2,
-		Level = 27,
+		Level = 50,
 		Group = "Christmas",
 	},
 	ChristmasTablecloth = {
@@ -451,7 +451,7 @@ Catalog.Decor = {
 		Icon = "ChristmasTablecloth",
 		Cost = 320,
 		Cozy = 1,
-		Level = 25,
+		Level = 47,
 		Group = "Christmas",
 		Slot = "Tablecloth",
 	},
@@ -462,11 +462,11 @@ Catalog.Decor = {
 		Icon = "ChristmasCenterpiece",
 		Cost = 300,
 		Cozy = 1,
-		Level = 26,
+		Level = 49,
 		Group = "Christmas",
 		Slot = "TableCenter",
 	},
-	-- Dia do Amor (níveis 31 a 34)
+	-- Dia do Amor (níveis 54 a 58)
 	LoveCatTiara = {
 		Id = "LoveCatTiara",
 		Name = "Tiara de Coração",
@@ -474,7 +474,7 @@ Catalog.Decor = {
 		Icon = "LoveCatTiara",
 		Cost = 220,
 		Cozy = 1,
-		Level = 31,
+		Level = 54,
 		Group = "Love",
 		Requires = "Cat",
 		Slot = "CatHat",
@@ -486,7 +486,7 @@ Catalog.Decor = {
 		Icon = "LoveCounterCards",
 		Cost = 240,
 		Cozy = 1,
-		Level = 31,
+		Level = 54,
 		Group = "Love",
 	},
 	LoveWallFrames = {
@@ -496,7 +496,7 @@ Catalog.Decor = {
 		Icon = "LoveWallFrames",
 		Cost = 280,
 		Cozy = 1,
-		Level = 32,
+		Level = 55,
 		Group = "Love",
 	},
 	LoveRug = {
@@ -506,7 +506,7 @@ Catalog.Decor = {
 		Icon = "LoveRug",
 		Cost = 300,
 		Cozy = 1,
-		Level = 33,
+		Level = 56,
 		Group = "Love",
 		Slot = "Rug",
 	},
@@ -517,7 +517,7 @@ Catalog.Decor = {
 		Icon = "LoveWindowHearts",
 		Cost = 340,
 		Cozy = 1,
-		Level = 33,
+		Level = 57,
 		Group = "Love",
 	},
 	LoveHeartBunting = {
@@ -527,7 +527,7 @@ Catalog.Decor = {
 		Icon = "LoveHeartBunting",
 		Cost = 380,
 		Cozy = 1,
-		Level = 34,
+		Level = 58,
 		Group = "Love",
 	},
 	LoveTablecloth = {
@@ -537,7 +537,7 @@ Catalog.Decor = {
 		Icon = "LoveTablecloth",
 		Cost = 320,
 		Cozy = 1,
-		Level = 32,
+		Level = 56,
 		Group = "Love",
 		Slot = "Tablecloth",
 	},
@@ -548,11 +548,11 @@ Catalog.Decor = {
 		Icon = "LoveCenterpiece",
 		Cost = 300,
 		Cozy = 1,
-		Level = 33,
+		Level = 57,
 		Group = "Love",
 		Slot = "TableCenter",
 	},
-	-- Dia de São Patrício (níveis 35 a 38)
+	-- Dia de São Patrício (níveis 58 a 62)
 	PatrickCatHat = {
 		Id = "PatrickCatHat",
 		Name = "Cartola de Duende",
@@ -560,7 +560,7 @@ Catalog.Decor = {
 		Icon = "PatrickCatHat",
 		Cost = 220,
 		Cozy = 1,
-		Level = 35,
+		Level = 58,
 		Group = "Patrick",
 		Requires = "Cat",
 		Slot = "CatHat",
@@ -572,7 +572,7 @@ Catalog.Decor = {
 		Icon = "PatrickCauldron",
 		Cost = 260,
 		Cozy = 1,
-		Level = 35,
+		Level = 59,
 		Group = "Patrick",
 	},
 	PatrickCloverBunting = {
@@ -582,7 +582,7 @@ Catalog.Decor = {
 		Icon = "PatrickCloverBunting",
 		Cost = 300,
 		Cozy = 1,
-		Level = 36,
+		Level = 60,
 		Group = "Patrick",
 	},
 	PatrickRug = {
@@ -592,7 +592,7 @@ Catalog.Decor = {
 		Icon = "PatrickRug",
 		Cost = 320,
 		Cozy = 1,
-		Level = 37,
+		Level = 61,
 		Group = "Patrick",
 		Slot = "Rug",
 	},
@@ -603,7 +603,7 @@ Catalog.Decor = {
 		Icon = "PatrickWindowClovers",
 		Cost = 340,
 		Cozy = 1,
-		Level = 37,
+		Level = 61,
 		Group = "Patrick",
 	},
 	PatrickLeprechaun = {
@@ -613,7 +613,7 @@ Catalog.Decor = {
 		Icon = "PatrickLeprechaun",
 		Cost = 420,
 		Cozy = 1,
-		Level = 38,
+		Level = 62,
 		Group = "Patrick",
 	},
 	PatrickTablecloth = {
@@ -623,7 +623,7 @@ Catalog.Decor = {
 		Icon = "PatrickTablecloth",
 		Cost = 340,
 		Cozy = 1,
-		Level = 36,
+		Level = 60,
 		Group = "Patrick",
 		Slot = "Tablecloth",
 	},
@@ -634,11 +634,11 @@ Catalog.Decor = {
 		Icon = "PatrickCenterpiece",
 		Cost = 300,
 		Cozy = 1,
-		Level = 37,
+		Level = 62,
 		Group = "Patrick",
 		Slot = "TableCenter",
 	},
-	-- Carnaval (níveis 39 a 42)
+	-- Carnaval (níveis 63 a 67)
 	CarnivalCatMask = {
 		Id = "CarnivalCatMask",
 		Name = "Tiara de Máscara",
@@ -646,7 +646,7 @@ Catalog.Decor = {
 		Icon = "CarnivalCatMask",
 		Cost = 220,
 		Cozy = 1,
-		Level = 39,
+		Level = 63,
 		Group = "Carnival",
 		Requires = "Cat",
 		Slot = "CatHat",
@@ -658,7 +658,7 @@ Catalog.Decor = {
 		Icon = "CarnivalTambourine",
 		Cost = 260,
 		Cozy = 1,
-		Level = 39,
+		Level = 63,
 		Group = "Carnival",
 	},
 	CarnivalConfetti = {
@@ -668,7 +668,7 @@ Catalog.Decor = {
 		Icon = "CarnivalConfetti",
 		Cost = 280,
 		Cozy = 1,
-		Level = 40,
+		Level = 64,
 		Group = "Carnival",
 	},
 	CarnivalStreamers = {
@@ -678,7 +678,7 @@ Catalog.Decor = {
 		Icon = "CarnivalStreamers",
 		Cost = 320,
 		Cozy = 1,
-		Level = 41,
+		Level = 65,
 		Group = "Carnival",
 	},
 	CarnivalWindowMasks = {
@@ -688,7 +688,7 @@ Catalog.Decor = {
 		Icon = "CarnivalWindowMasks",
 		Cost = 360,
 		Cozy = 1,
-		Level = 41,
+		Level = 66,
 		Group = "Carnival",
 	},
 	CarnivalUmbrellas = {
@@ -698,7 +698,7 @@ Catalog.Decor = {
 		Icon = "CarnivalUmbrellas",
 		Cost = 420,
 		Cozy = 1,
-		Level = 42,
+		Level = 67,
 		Group = "Carnival",
 	},
 	CarnivalTablecloth = {
@@ -708,7 +708,7 @@ Catalog.Decor = {
 		Icon = "CarnivalTablecloth",
 		Cost = 340,
 		Cozy = 1,
-		Level = 40,
+		Level = 65,
 		Group = "Carnival",
 		Slot = "Tablecloth",
 	},
@@ -719,11 +719,11 @@ Catalog.Decor = {
 		Icon = "CarnivalCenterpiece",
 		Cost = 300,
 		Cozy = 1,
-		Level = 41,
+		Level = 66,
 		Group = "Carnival",
 		Slot = "TableCenter",
 	},
-	-- Festa Junina (níveis 43 a 46)
+	-- Festa Junina (níveis 67 a 71)
 	JuninaCatHat = {
 		Id = "JuninaCatHat",
 		Name = "Chapéu de Palha",
@@ -731,7 +731,7 @@ Catalog.Decor = {
 		Icon = "JuninaCatHat",
 		Cost = 220,
 		Cozy = 1,
-		Level = 43,
+		Level = 67,
 		Group = "Junina",
 		Requires = "Cat",
 		Slot = "CatHat",
@@ -743,7 +743,7 @@ Catalog.Decor = {
 		Icon = "JuninaCounterBasket",
 		Cost = 260,
 		Cozy = 1,
-		Level = 43,
+		Level = 68,
 		Group = "Junina",
 	},
 	JuninaWallDaisies = {
@@ -753,7 +753,7 @@ Catalog.Decor = {
 		Icon = "JuninaWallDaisies",
 		Cost = 280,
 		Cozy = 1,
-		Level = 44,
+		Level = 69,
 		Group = "Junina",
 	},
 	JuninaRug = {
@@ -763,7 +763,7 @@ Catalog.Decor = {
 		Icon = "JuninaRug",
 		Cost = 320,
 		Cozy = 1,
-		Level = 44,
+		Level = 69,
 		Group = "Junina",
 		Slot = "Rug",
 	},
@@ -774,7 +774,7 @@ Catalog.Decor = {
 		Icon = "JuninaFlags",
 		Cost = 380,
 		Cozy = 1,
-		Level = 45,
+		Level = 70,
 		Group = "Junina",
 	},
 	JuninaWindowBalloons = {
@@ -784,7 +784,7 @@ Catalog.Decor = {
 		Icon = "JuninaWindowBalloons",
 		Cost = 420,
 		Cozy = 1,
-		Level = 46,
+		Level = 71,
 		Group = "Junina",
 	},
 	JuninaTablecloth = {
@@ -794,7 +794,7 @@ Catalog.Decor = {
 		Icon = "JuninaTablecloth",
 		Cost = 340,
 		Cozy = 1,
-		Level = 44,
+		Level = 70,
 		Group = "Junina",
 		Slot = "Tablecloth",
 	},
@@ -805,7 +805,7 @@ Catalog.Decor = {
 		Icon = "JuninaCenterpiece",
 		Cost = 320,
 		Cozy = 1,
-		Level = 45,
+		Level = 71,
 		Group = "Junina",
 		Slot = "TableCenter",
 	},
@@ -840,10 +840,10 @@ Catalog.CatColorOrder = { "Gray", "Orange", "Black", "White", "Calico", "Tuxedo"
 Catalog.CatColors = {
 	Gray = { Id = "Gray", Name = "CINZA", Level = 1 },
 	Orange = { Id = "Orange", Name = "LARANJA", Level = 1 },
-	Black = { Id = "Black", Name = "PRETO", Level = 7 },
-	White = { Id = "White", Name = "BRANCO", Level = 10 },
-	Calico = { Id = "Calico", Name = "TRICOLOR", Level = 21 },
-	Tuxedo = { Id = "Tuxedo", Name = "FRAJOLINHA", Level = 29 },
+	Black = { Id = "Black", Name = "PRETO", Level = 15 },
+	White = { Id = "White", Name = "BRANCO", Level = 21 },
+	Calico = { Id = "Calico", Name = "TRICOLOR", Level = 42 },
+	Tuxedo = { Id = "Tuxedo", Name = "FRAJOLINHA", Level = 52 },
 } :: { [string]: { Id: string, Name: string, Level: number } }
 Catalog.DefaultCatColor = "Gray"
 
@@ -862,12 +862,12 @@ Catalog.DefaultTheme = "Original"
 Catalog.ThemeOrder = { "Original", "Winter", "Autumn", "Rain", "Christmas", "Halloween", "Easter" }
 Catalog.Themes = {
 	Original = { Id = "Original", Name = "Primavera", Description = "O jardim florido de sempre.", Icon = "ThemeSpring", Cost = 0, Level = 1 },
-	Winter = { Id = "Winter", Name = "Inverno", Description = "Neve caindo e tudo branquinho.", Icon = "ThemeWinter", Cost = 350, Level = 10 },
-	Autumn = { Id = "Autumn", Name = "Outono", Description = "Folhas laranja voando pelo jardim.", Icon = "ThemeAutumn", Cost = 300, Level = 8 },
-	Rain = { Id = "Rain", Name = "Dia de Chuva", Description = "Céu cinzinha e chuva lá fora.", Icon = "ThemeRain", Cost = 250, Level = 6 },
-	Christmas = { Id = "Christmas", Name = "Natal", Description = "Pisca-pisca, enfeites e o Papai Noel no céu.", Icon = "ThemeChristmas", Cost = 500, Level = 22 },
-	Halloween = { Id = "Halloween", Name = "Halloween", Description = "Abóboras, velinhas e morcegos.", Icon = "ThemeHalloween", Cost = 450, Level = 15 },
-	Easter = { Id = "Easter", Name = "Páscoa", Description = "Ovinhos escondidos e coelhinhos no jardim.", Icon = "ThemeEaster", Cost = 400, Level = 11 },
+	Winter = { Id = "Winter", Name = "Inverno", Description = "Neve caindo e tudo branquinho.", Icon = "ThemeWinter", Cost = 350, Level = 20 },
+	Autumn = { Id = "Autumn", Name = "Outono", Description = "Folhas laranja voando pelo jardim.", Icon = "ThemeAutumn", Cost = 300, Level = 17 },
+	Rain = { Id = "Rain", Name = "Dia de Chuva", Description = "Céu cinzinha e chuva lá fora.", Icon = "ThemeRain", Cost = 250, Level = 14 },
+	Christmas = { Id = "Christmas", Name = "Natal", Description = "Pisca-pisca, enfeites e o Papai Noel no céu.", Icon = "ThemeChristmas", Cost = 500, Level = 43 },
+	Halloween = { Id = "Halloween", Name = "Halloween", Description = "Abóboras, velinhas e morcegos.", Icon = "ThemeHalloween", Cost = 450, Level = 32 },
+	Easter = { Id = "Easter", Name = "Páscoa", Description = "Ovinhos escondidos e coelhinhos no jardim.", Icon = "ThemeEaster", Cost = 400, Level = 23 },
 } :: { [string]: Theme }
 
 -- Cores das paredes de dentro (só visual, sem aconchego): o kit de tintas é comprado uma vez na aba Decoração
@@ -883,7 +883,7 @@ Catalog.WallPaint = {
 	Description = "Pinte as paredes de dentro. Só visual.",
 	Icon = "WallPaint",
 	Cost = 300,
-	Level = 8,
+	Level = 17,
 }
 Catalog.DefaultWallColor = "Cream"
 Catalog.WallColorOrder = { "Cream", "Peach", "Mint", "Pink", "Lilac", "Blue" }
@@ -914,7 +914,7 @@ Catalog.WallColors = {
 	},
 	Pink = {
 		Id = "Pink",
-		Level = 10,
+		Level = 21,
 		Name = "Rosa Pastel",
 		Description = "Rosinha de confeitaria.",
 		Plaster = Color3.fromRGB(246, 190, 214),
@@ -922,7 +922,7 @@ Catalog.WallColors = {
 	},
 	Lilac = {
 		Id = "Lilac",
-		Level = 25,
+		Level = 47,
 		Name = "Lilás Pastel",
 		Description = "Lavanda delicada, pra um café sonhador.",
 		Plaster = Color3.fromRGB(192, 182, 246),
@@ -930,7 +930,7 @@ Catalog.WallColors = {
 	},
 	Blue = {
 		Id = "Blue",
-		Level = 29,
+		Level = 52,
 		Name = "Azul Pastel",
 		Description = "Azul de céu limpo pela manhã.",
 		Plaster = Color3.fromRGB(162, 198, 240),
@@ -942,17 +942,17 @@ Catalog.WallColors = {
 -- Level = nível do jogador pra ouvir; o painel mostra as estações em ordem de nível.
 Catalog.RadioStations = {
 	{ Name = "Bossa Nova", Level = 1 },
-	{ Name = "Metal", Level = 30 },
-	{ Name = "K-pop", Level = 26 },
-	{ Name = "Jazz", Level = 5 },
+	{ Name = "Metal", Level = 53 },
+	{ Name = "K-pop", Level = 49 },
+	{ Name = "Jazz", Level = 12 },
 	{ Name = "Lo-fi Hip Hop", Level = 1 },
-	{ Name = "New Age", Level = 9 },
-	{ Name = "Halloween", Level = 15 },
-	{ Name = "Natal", Level = 22 },
-	{ Name = "Romantica", Level = 31 },
-	{ Name = "Celta", Level = 35 },
-	{ Name = "Carnaval", Level = 39 },
-	{ Name = "Arraiá", Level = 43 },
+	{ Name = "New Age", Level = 19 },
+	{ Name = "Halloween", Level = 33 },
+	{ Name = "Natal", Level = 43 },
+	{ Name = "Romantica", Level = 55 },
+	{ Name = "Celta", Level = 59 },
+	{ Name = "Carnaval", Level = 64 },
+	{ Name = "Arraiá", Level = 68 },
 } :: { { Name: string, Level: number } }
 Catalog.DefaultRadioTrack = 1
 

@@ -41,12 +41,12 @@ Recipes.IngredientOrder = {
 	"EggYolk",
 }
 
--- Barra principal do preparo (a canela fica aqui: é usada desde o nível 6, antes da bandeja)
+-- Barra principal do preparo (a canela fica aqui: é usada desde o nível 13, antes da bandeja)
 Recipes.BarOrder = { "Coffee", "Milk", "Chocolate", "Caramel", "Matcha", "Cinnamon", "Cream" }
 
 -- Bandeja de especiarias: botão no fim da barra, liberado no nível TrayLevel. Os ingredientes com Theme
 -- só aparecem nela enquanto aquele tema da fachada está em uso.
-Recipes.TrayLevel = 11
+Recipes.TrayLevel = 22
 Recipes.TrayOrder = { "Vanilla", "Honey", "Hazelnut", "PumpkinSyrup", "EggYolk" }
 
 Recipes.Ingredients = {
@@ -54,20 +54,20 @@ Recipes.Ingredients = {
 	Milk = { Id = "Milk", Name = "Leite", Liquid = Color3.fromRGB(250, 243, 228), Level = 1 },
 	Chocolate = { Id = "Chocolate", Name = "Chocolate", Liquid = Color3.fromRGB(110, 60, 38), Level = 1 },
 	Caramel = { Id = "Caramel", Name = "Caramelo", Liquid = Color3.fromRGB(214, 142, 56), Level = 2 },
-	Matcha = { Id = "Matcha", Name = "Matcha", Liquid = Color3.fromRGB(128, 170, 78), Level = 4 },
-	Cinnamon = { Id = "Cinnamon", Name = "Canela", Liquid = Color3.fromRGB(176, 104, 58), Level = 6 },
-	Cream = { Id = "Cream", Name = "Chantilly", Liquid = Color3.fromRGB(255, 250, 240), Level = 9 },
-	Vanilla = { Id = "Vanilla", Name = "Baunilha", Liquid = Color3.fromRGB(240, 214, 160), Level = 11 },
-	Honey = { Id = "Honey", Name = "Mel", Liquid = Color3.fromRGB(236, 168, 44), Level = 15 },
-	Hazelnut = { Id = "Hazelnut", Name = "Avelã", Liquid = Color3.fromRGB(150, 94, 54), Level = 18 },
+	Matcha = { Id = "Matcha", Name = "Matcha", Liquid = Color3.fromRGB(128, 170, 78), Level = 8 },
+	Cinnamon = { Id = "Cinnamon", Name = "Canela", Liquid = Color3.fromRGB(176, 104, 58), Level = 12 },
+	Cream = { Id = "Cream", Name = "Chantilly", Liquid = Color3.fromRGB(255, 250, 240), Level = 18 },
+	Vanilla = { Id = "Vanilla", Name = "Baunilha", Liquid = Color3.fromRGB(240, 214, 160), Level = 22 },
+	Honey = { Id = "Honey", Name = "Mel", Liquid = Color3.fromRGB(236, 168, 44), Level = 31 },
+	Hazelnut = { Id = "Hazelnut", Name = "Avelã", Liquid = Color3.fromRGB(150, 94, 54), Level = 36 },
 	PumpkinSyrup = {
 		Id = "PumpkinSyrup",
 		Name = "Calda de Abóbora",
 		Liquid = Color3.fromRGB(232, 124, 40),
-		Level = 11,
+		Level = 22,
 		Theme = "Halloween",
 	},
-	EggYolk = { Id = "EggYolk", Name = "Gema", Liquid = Color3.fromRGB(250, 200, 64), Level = 11, Theme = "Christmas" },
+	EggYolk = { Id = "EggYolk", Name = "Gema", Liquid = Color3.fromRGB(250, 200, 64), Level = 22, Theme = "Christmas" },
 } :: { [string]: Ingredient }
 
 Recipes.DrinkOrder = {
@@ -108,27 +108,27 @@ Recipes.Drinks = {
 	Espresso = drink("Espresso", "Espresso", 1, 8, false, { Coffee = 1 }),
 	Macchiato = drink("Macchiato", "Macchiato", 1, 12, true, { Coffee = 1, Milk = 1 }),
 	HotChocolate = drink("HotChocolate", "Chocolate Quente", 1, 12, true, { Chocolate = 1, Milk = 1 }),
-	Latte = drink("Latte", "Latte", 2, 15, true, { Coffee = 1, Milk = 2 }),
-	Mocha = drink("Mocha", "Mocha", 3, 18, true, { Coffee = 1, Chocolate = 1, Milk = 1 }),
+	Latte = drink("Latte", "Latte", 3, 15, true, { Coffee = 1, Milk = 2 }),
+	Mocha = drink("Mocha", "Mocha", 6, 18, true, { Coffee = 1, Chocolate = 1, Milk = 1 }),
 	CaramelMacchiato = drink("CaramelMacchiato", "Caramel Macchiato", 2, 20, true, { Coffee = 1, Milk = 1, Caramel = 1 }),
-	MatchaLatte = drink("MatchaLatte", "Matcha Latte", 4, 18, true, { Matcha = 1, Milk = 1 }),
-	CinnamonCappuccino = drink("CinnamonCappuccino", "Cappuccino de Canela", 6, 22, true, { Coffee = 1, Milk = 1, Cinnamon = 1 }),
-	CinnamonChocolate = drink("CinnamonChocolate", "Chocolate com Canela", 8, 22, true, { Chocolate = 1, Milk = 1, Cinnamon = 1 }),
-	Vienna = drink("Vienna", "Café Vienense", 9, 24, false, { Coffee = 2, Cream = 1 }),
-	SwissChocolate = drink("SwissChocolate", "Chocolate Suíço", 11, 26, true, { Chocolate = 2, Milk = 1, Cream = 1 }),
-	CaramelSupreme = drink("CaramelSupreme", "Caramelo Supremo", 14, 30, true, { Coffee = 1, Milk = 1, Caramel = 1, Cream = 1 }),
-	MatchaCloud = drink("MatchaCloud", "Matcha Nuvem", 17, 30, true, { Matcha = 1, Milk = 1, Cinnamon = 1, Cream = 1 }),
-	HouseSpecial = drink("HouseSpecial", "Especial da Casa", 21, 36, true, { Coffee = 1, Chocolate = 1, Caramel = 1, Cream = 1 }),
+	MatchaLatte = drink("MatchaLatte", "Matcha Latte", 8, 18, true, { Matcha = 1, Milk = 1 }),
+	CinnamonCappuccino = drink("CinnamonCappuccino", "Cappuccino de Canela", 13, 22, true, { Coffee = 1, Milk = 1, Cinnamon = 1 }),
+	CinnamonChocolate = drink("CinnamonChocolate", "Chocolate com Canela", 16, 22, true, { Chocolate = 1, Milk = 1, Cinnamon = 1 }),
+	Vienna = drink("Vienna", "Café Vienense", 18, 24, false, { Coffee = 2, Cream = 1 }),
+	SwissChocolate = drink("SwissChocolate", "Chocolate Suíço", 23, 26, true, { Chocolate = 2, Milk = 1, Cream = 1 }),
+	CaramelSupreme = drink("CaramelSupreme", "Caramelo Supremo", 29, 30, true, { Coffee = 1, Milk = 1, Caramel = 1, Cream = 1 }),
+	MatchaCloud = drink("MatchaCloud", "Matcha Nuvem", 35, 30, true, { Matcha = 1, Milk = 1, Cinnamon = 1, Cream = 1 }),
+	HouseSpecial = drink("HouseSpecial", "Especial da Casa", 42, 36, true, { Coffee = 1, Chocolate = 1, Caramel = 1, Cream = 1 }),
 	-- bandeja de especiarias
-	VanillaLatte = drink("VanillaLatte", "Latte de Baunilha", 11, 24, true, { Coffee = 1, Milk = 1, Vanilla = 1 }),
-	VanillaCream = drink("VanillaCream", "Creme de Baunilha", 12, 26, false, { Milk = 2, Vanilla = 1, Cream = 1 }),
-	HoneyMilk = drink("HoneyMilk", "Leite com Mel", 15, 24, true, { Milk = 2, Honey = 1 }),
-	HoneyLatte = drink("HoneyLatte", "Latte de Mel", 16, 30, true, { Coffee = 1, Milk = 2, Honey = 1 }),
-	HazelnutLatte = drink("HazelnutLatte", "Latte de Avelã", 18, 30, true, { Coffee = 1, Milk = 1, Hazelnut = 1 }),
-	HazelnutMocha = drink("HazelnutMocha", "Mocha de Avelã", 19, 34, true, { Coffee = 1, Chocolate = 1, Milk = 1, Hazelnut = 1 }),
+	VanillaLatte = drink("VanillaLatte", "Latte de Baunilha", 22, 24, true, { Coffee = 1, Milk = 1, Vanilla = 1 }),
+	VanillaCream = drink("VanillaCream", "Creme de Baunilha", 25, 26, false, { Milk = 2, Vanilla = 1, Cream = 1 }),
+	HoneyMilk = drink("HoneyMilk", "Leite com Mel", 31, 24, true, { Milk = 2, Honey = 1 }),
+	HoneyLatte = drink("HoneyLatte", "Latte de Mel", 33, 30, true, { Coffee = 1, Milk = 2, Honey = 1 }),
+	HazelnutLatte = drink("HazelnutLatte", "Latte de Avelã", 37, 30, true, { Coffee = 1, Milk = 1, Hazelnut = 1 }),
+	HazelnutMocha = drink("HazelnutMocha", "Mocha de Avelã", 39, 34, true, { Coffee = 1, Chocolate = 1, Milk = 1, Hazelnut = 1 }),
 	-- da estação
-	PumpkinSpiceLatte = drink("PumpkinSpiceLatte", "Latte de Abóbora", 15, 34, true, { Coffee = 1, Milk = 1, PumpkinSyrup = 1, Cinnamon = 1 }),
-	Eggnog = drink("Eggnog", "Gemada", 22, 36, true, { Milk = 1, EggYolk = 1, Honey = 1, Cinnamon = 1 }),
+	PumpkinSpiceLatte = drink("PumpkinSpiceLatte", "Latte de Abóbora", 32, 34, true, { Coffee = 1, Milk = 1, PumpkinSyrup = 1, Cinnamon = 1 }),
+	Eggnog = drink("Eggnog", "Gemada", 43, 36, true, { Milk = 1, EggYolk = 1, Honey = 1, Cinnamon = 1 }),
 } :: { [string]: Drink }
 
 Recipes.Drinks.PumpkinSpiceLatte.Theme = "Halloween"
@@ -147,9 +147,9 @@ export type Modifier = {
 -- Pedidos especiais que mudam a receita base
 Recipes.ModifierOrder = { "NoMix", "Double", "ExtraCream" }
 Recipes.Modifiers = {
-	NoMix = { Id = "NoMix", Name = "Sem mexer", Level = 2, Bonus = 0.25 },
-	Double = { Id = "Double", Name = "Dose dupla", Level = 4, Bonus = 0.25 },
-	ExtraCream = { Id = "ExtraCream", Name = "Extra chantilly", Level = 9, Bonus = 0.25 },
+	NoMix = { Id = "NoMix", Name = "Sem mexer", Level = 4, Bonus = 0.25 },
+	Double = { Id = "Double", Name = "Dose dupla", Level = 9, Bonus = 0.25 },
+	ExtraCream = { Id = "ExtraCream", Name = "Extra chantilly", Level = 19, Bonus = 0.25 },
 } :: { [string]: Modifier }
 
 local function totalPortions(ingredients: { [string]: number }): number

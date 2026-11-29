@@ -68,9 +68,10 @@ function Progression.orderXp(tier: number): number
 	return 10 + tier * 5
 end
 
--- XP pra sair de cada nível (1..45). Como os clientes por dia crescem com o nível, o XP do dia vai de
--- ~150 no nível 1 até ~275 do 16 em diante: nível 2 no dia 2, 16 perto do dia 80 e 30 perto do dia 163.
--- Do 31 ao 46 vêm as festas novas (Dia do Amor, São Patrício, Carnaval e Festa Junina), uns 6 dias por nível.
+-- XP pra sair de cada nível (1..45); do 46 em diante fica fixo no último valor (1650).
+-- Os desbloqueios são 2 por nível até o 71. Como os clientes por dia crescem com o nível, o XP do dia vai de
+-- ~150 no nível 1 até ~275 do 16 em diante (uns 6 dias por nível): nível 2 no dia 2, 16 perto do dia 80,
+-- 30 perto do dia 163, 46 perto do dia 259 e 71 perto do dia 409.
 -- O dia 1 (5 clientes) não chega aos 300, então o nível 2 nunca sai no primeiro dia.
 -- O save guarda o nível (não o XP total): ninguém é rebaixado quando a tabela muda.
 Progression.XpTable = {
@@ -82,8 +83,7 @@ Progression.XpTable = {
 }
 
 function Progression.xpToNext(level: number): number
-	local n = #Progression.XpTable
-	return Progression.XpTable[level] or Progression.XpTable[n] + (level - n) * 150
+	return Progression.XpTable[level] or Progression.XpTable[#Progression.XpTable]
 end
 
 -- Aplica XP ganho: retorna (novoLevel, novoXpDentroDoLevel)
