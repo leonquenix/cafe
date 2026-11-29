@@ -414,6 +414,13 @@ local function identifyDrink(portions: { string }, mix: number): (string?, strin
 			return id, nil
 		end
 	end
+	-- bebidas da estação: só com o tema delas em uso
+	for _, id in Recipes.ThemedDrinkOrder do
+		local d = Recipes.Drinks[id]
+		if d.Theme == peek(State.Theme) and d.Level <= level and Recipes.matchesOrder(id, nil, portions, mixed, stirred) then
+			return id, nil
+		end
+	end
 	for _, id in Recipes.DrinkOrder do
 		if Recipes.Drinks[id].Level <= level then
 			for _, mod in Recipes.ModifierOrder do

@@ -342,7 +342,7 @@ local function unlockCard(scope: any, kind: UnlockKind, id: string, order: numbe
 	elseif kind == "ingredient" then
 		art = PixelArt.ingredient(id)
 		title = Recipes.Ingredients[id].Name
-		subtitle = "Novo ingrediente na bancada!"
+		subtitle = if Recipes.inTray(id) then "Novo na bandeja de especiarias!" else "Novo ingrediente na bancada!"
 	elseif kind == "modifier" then
 		art = PixelArt.draw(Sprites.Spoon)
 		title = Recipes.Modifiers[id].Name

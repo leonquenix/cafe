@@ -268,7 +268,13 @@ local function chooseDrink(data: DataService.Data, entry: PlanEntry): string
 			end
 		end
 		return choc[rng:NextInteger(1, #choc)]
-	elseif entry.kind == Kind.Critic then
+	end
+	-- bebida da estação (Halloween, Natal...): com o tema da fachada em uso, 1 em cada 4 pedidos
+	local seasonal = Progression.themedDrinks(data.Theme, data.Level)
+	if #seasonal > 0 and rng:NextNumber() < 0.25 then
+		return seasonal[rng:NextInteger(1, #seasonal)]
+	end
+	if entry.kind == Kind.Critic then
 		-- o crítico prefere o que tem de mais caro no cardápio
 		local sorted = table.clone(menu)
 		table.sort(sorted, function(a, b)

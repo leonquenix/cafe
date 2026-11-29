@@ -1,6 +1,7 @@
 --!strict
 -- Minigame de preparo: arrastar ingredientes da barra de baixo até o copo (painel direito),
--- mexer em círculos quando a receita pede, e servir.
+-- mexer em círculos quando a receita pede, e servir. A partir do nível Recipes.TrayLevel aparece a aba
+-- "Bandeja" no fim da barra: abre um painel com os ingredientes extras (Recipes.TrayOrder), arrastáveis igual.
 -- Estrutura/estado com Fusion; o desenho do copo e efeitos são imperativos (muitos pixels).
 
 local GuiService = game:GetService("GuiService")
@@ -698,9 +699,154 @@ function Minigame.new(playerGui: PlayerGui)
 
 	---------------------------------------------------------- barra de ingredientes
 	local slots = {}
-	for i, id in Recipes.IngredientOrder do
+	for i, id in Recipes.BarOrder do
 		table.insert(slots, self:_makeSlot(id, i))
 	end
+
+	---------------------------------------------------------- bandeja de especiarias
+	local trayOpen = scope:Value(false)
+	self.trayOpen = trayOpen
+	local trayUnlocked = scope:Computed(function(use)
+		return use(State.Level) >= Recipes.TrayLevel
+	end)
+	local traySlots = {}
+	for i, id in Recipes.TrayOrder do
+		local ingredient = Recipes.Ingredients[id]
+		-- os da estação só aparecem com o tema deles em uso
+		local shown = scope:Computed(function(use)
+			return ingredient.Theme == nil or use(State.Theme) == ingredient.Theme
+		end)
+		table.insert(traySlots, self:_makeSlot(id, i, shown))
+	end
+	-- o pedido usa algo da bandeja e ela está fechada: a aba fica amarela pra chamar atenção
+	local trayNeeded = scope:Computed(function(use)
+		if use(trayOpen) or use(free) then
+			return false
+		end
+		for id in use(requirements).Ingredients do
+			if Recipes.inTray(id) then
+				return true
+			end
+		end
+		return false
+	end)
+	local trayNew = scope:Computed(function(use)
+		local level, theme = use(State.Level), use(State.Theme)
+		for _, id in Recipes.TrayOrder do
+			if level > 1 and Recipes.Ingredients[id].Level == level and Progression.ingredientAvailable(id, level, theme) then
+				return true
+			end
+		end
+		return false
+	end)
+	local trayScale = scope:Spring(
+		scope:Computed(function(use)
+			return if use(trayOpen) then 1 else 0
+		end),
+		34,
+		0.7
+	)
+	local trayIcon = PixelArt.draw(Sprites.SpiceTray)
+	trayIcon.Size = UDim2.fromScale(1, 1)
+	local trayButton = scope:New("TextButton")({
+		Name = "TrayButton",
+		Text = "",
+		AutoButtonColor = false,
+		Visible = trayUnlocked,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -18, 0, 6),
+		Size = UDim2.fromOffset(168, 46),
+		ZIndex = 3,
+		BackgroundColor3 = scope:Computed(function(use)
+			return if use(trayOpen) then Theme.Sage elseif use(trayNeeded) then Theme.Mustard else Theme.WoodDark
+		end),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = UDim.new(0, 8) }),
+			scope:New("UIStroke")({ Thickness = 3, Color = Theme.Ink, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+			scope:New("Frame")({
+				Name = "Icon",
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(8, 3),
+				Size = UDim2.fromOffset(38, 38),
+				ZIndex = 4,
+				[Children] = trayIcon,
+			}),
+			scope:New("TextLabel")({
+				BackgroundTransparency = 1,
+				Position = UDim2.new(0, 50, 0.16, 0),
+				Size = UDim2.new(1, -58, 0.68, 0),
+				ZIndex = 4,
+				Font = Theme.Font,
+				TextScaled = true,
+				TextColor3 = scope:Computed(function(use)
+					return if use(trayNeeded) and not use(trayOpen) then Theme.Ink else Theme.Paper
+				end),
+				Text = "Bandeja",
+			}),
+			scope:New("Frame")({
+				Name = "NewBadge",
+				Visible = trayNew,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(1, -6, 0, 0),
+				Size = UDim2.fromOffset(62, 22),
+				Rotation = 12,
+				ZIndex = 6,
+				BackgroundColor3 = Theme.Rose,
+				[Children] = {
+					scope:New("UICorner")({ CornerRadius = UDim.new(0.4, 0) }),
+					scope:New("UIStroke")({ Thickness = 2, Color = Theme.Ink }),
+					scope:New("TextLabel")({
+						BackgroundTransparency = 1,
+						Position = UDim2.fromScale(0.08, 0.12),
+						Size = UDim2.fromScale(0.84, 0.76),
+						ZIndex = 7,
+						Font = Theme.Font,
+						TextScaled = true,
+						TextColor3 = Theme.Paper,
+						Text = "NOVO!",
+					}),
+				},
+			}),
+		},
+		[OnEvent("Activated")] = function()
+			trayOpen:set(not peek(trayOpen))
+		end,
+	})
+	local trayList = scope:New("Frame")({
+		Name = "Slots",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(12, 12),
+		Size = UDim2.new(1, -24, 1, -24),
+		[Children] = {
+			scope:New("UIListLayout")({
+				FillDirection = Enum.FillDirection.Horizontal,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+				VerticalAlignment = Enum.VerticalAlignment.Center,
+				SortOrder = Enum.SortOrder.LayoutOrder,
+				Padding = UDim.new(0, 8),
+			}),
+			traySlots,
+		},
+	})
+	-- painel logo acima da aba; abre crescendo a partir do canto da aba
+	local trayPanel = scope:New("Frame")({
+		Name = "TrayPanel",
+		Visible = scope:Computed(function(use)
+			return use(trayUnlocked) and use(trayScale) > 0.02
+		end),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -10, 0, -46),
+		Size = UDim2.fromOffset(300, 120),
+		ZIndex = 8,
+		BackgroundColor3 = Theme.Wood,
+		[Children] = {
+			scope:New("UIScale")({ Scale = trayScale }),
+			scope:New("UICorner")({ CornerRadius = UDim.new(0, 14) }),
+			scope:New("UIStroke")({ Thickness = 4, Color = Theme.Ink }),
+			trayList,
+		},
+	})
+	self.trayPanel, self.trayButton = trayPanel, trayButton
 
 	local bar = scope:New("Frame")({
 		Name = "IngredientBar",
@@ -747,8 +893,42 @@ function Minigame.new(playerGui: PlayerGui)
 					slots,
 				},
 			}),
+			trayButton,
+			trayPanel,
 		},
 	})
+
+	-- os potinhos da bandeja têm o mesmo tamanho dos da barra (que se ajustam à tela)
+	local barSlots = bar:FindFirstChild("Slots") :: Frame
+	local function layoutTray()
+		local area = barSlots.AbsoluteSize
+		local w = math.floor(math.min(area.X * 0.125, area.Y * 0.85))
+		local h = math.floor(w / 0.85)
+		local n = 0
+		for _, slot in traySlots do
+			slot.Size = UDim2.fromOffset(w, h)
+			if slot.Visible then
+				n += 1
+			end
+		end
+		n = math.max(n, 1)
+		trayPanel.Size = UDim2.fromOffset(n * w + (n - 1) * 8 + 24, h + 24)
+	end
+	barSlots:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutTray)
+	for _, slot in traySlots do
+		slot:GetPropertyChangedSignal("Visible"):Connect(layoutTray)
+	end
+	task.defer(layoutTray)
+
+	-- fecha ao tocar/clicar fora da bandeja (a própria aba já alterna sozinha)
+	UserInputService.InputBegan:Connect(function(input)
+		if peek(trayOpen) and isPress(input) then
+			local p = pointerPosition(input)
+			if not inside(trayPanel, p) and not inside(trayButton, p) then
+				trayOpen:set(false)
+			end
+		end
+	end)
 
 	scope:New("ScreenGui")({
 		Name = "CafeUI",
@@ -776,6 +956,8 @@ function Minigame.new(playerGui: PlayerGui)
 	scope:Observer(phase):onChange(function()
 		if peek(phase) == "Ready" then
 			self:_celebrate()
+		elseif peek(phase) == "Idle" then
+			trayOpen:set(false)
 		end
 	end)
 
@@ -795,7 +977,8 @@ end
 
 ------------------------------------------------------------------ slots / arrastar
 
-function Minigame._makeSlot(self: any, id: string, order: number): GuiObject
+-- shown: visibilidade reativa (potinhos da estação na bandeja); nil = sempre visível
+function Minigame._makeSlot(self: any, id: string, order: number, shown: any?): GuiObject
 	local scope = self.scope
 	local ingredient = Recipes.Ingredients[id]
 	local hovered = scope:Value(false)
@@ -826,6 +1009,7 @@ function Minigame._makeSlot(self: any, id: string, order: number): GuiObject
 		Text = "",
 		AutoButtonColor = false,
 		LayoutOrder = order,
+		Visible = shown,
 		BackgroundColor3 = scope:Computed(function(use)
 			return if use(locked) then Theme.PaperShade else Theme.Paper
 		end),
