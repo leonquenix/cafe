@@ -85,7 +85,6 @@ end)
 local minigame = Minigame.new(playerGui)
 local currentOrder = nil
 local currentCustomer = nil
-local pendingRetry: { orderId: number, done: (boolean) -> () }? = nil
 -- tempo com o balão do pedido na tela antes do pop-up do forno (dá pra ver qual doce é)
 local PASTRY_POPUP_DELAY = 1.7
 local dayActive = false
@@ -414,6 +413,13 @@ local function identifyDrink(portions: { string }, mix: number): (string?, strin
 			return id, nil
 		end
 	end
+	-- bebidas da estação: só com o tema delas em uso
+	for _, id in Recipes.ThemedDrinkOrder do
+		local d = Recipes.Drinks[id]
+		if d.Theme == peek(State.Theme) and d.Level <= level and Recipes.matchesOrder(id, nil, portions, mixed, stirred) then
+			return id, nil
+		end
+	end
 	for _, id in Recipes.DrinkOrder do
 		if Recipes.Drinks[id].Level <= level then
 			for _, mod in Recipes.ModifierOrder do
@@ -531,28 +537,17 @@ Net.OrderAssigned.listen(function(order)
 			minigame:open(drinkOnly)
 			return
 		end
-		PastryPopup.open(order.pastry, function(quality)
+		PastryPopup.open(order.pastry, function(quality, baked)
 			if currentOrder ~= order then
 				return
 			end
-			Net.PastryDone.send({ orderId = order.orderId, quality = quality })
+			Net.PastryDone.send({ orderId = order.orderId, quality = quality, pastry = baked })
 			if quality == Catalog.PastryQuality.Skipped then
 				Hud.toast("Sem o quitute: o cliente vai pagar só a bebida", Theme.Mustard)
 			end
 			minigame:open(drinkOnly)
-		end, function(done)
-			pendingRetry = { orderId = order.orderId, done = done }
-			Net.PastryRetry.send(order.orderId)
 		end)
 	end)
-end)
-
-Net.PastryRetryResult.listen(function(result)
-	local pending = pendingRetry
-	if pending and pending.orderId == result.orderId then
-		pendingRetry = nil
-		pending.done(result.ok)
-	end
 end)
 
 minigame.onServe = function(orderId, ingredients, mixed, stirred)
@@ -597,7 +592,14 @@ Net.OrderResult.listen(function(result)
 		elseif result.problem == "Stirred" then
 			complaint, toast = "Pedi SEM mexer!", "Era sem mexer: sem pagamento"
 		end
-		if result.earned > 0 then
+		if result.problem == "WrongPastry" then
+			-- bebida certa, mas o quitute não era o pedido
+			complaint, toast = "Não pedi esse quitute!", "Quitute errado: pedido errado"
+			if result.earned > 0 then
+				toast ..= ", pagou só a bebida"
+				Hud.payout(result.earned, -1, 0)
+			end
+		elseif result.earned > 0 then
 			-- bebida errada, mas o doce veio: paga só o doce
 			complaint ..= " Mas o quitute tá bom."
 			toast = string.gsub(toast, "sem pagamento", "pagou só o quitute")
@@ -614,7 +616,6 @@ Net.DayEnded.listen(function(summary)
 	Radio.stop(1.5)
 	-- fim de dia forçado (comando endDay): fecha o preparo e despacha a fila
 	PastryPopup.dismiss()
-	pendingRetry = nil
 	if currentOrder then
 		currentOrder = nil
 		currentCustomer = nil

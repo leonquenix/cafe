@@ -125,6 +125,24 @@ function Progression.randomFrom(list: { string }, level: number, rng: Random): s
 	return list[#list]
 end
 
+-- Bebidas da estação liberadas para o tema da fachada em uso (Recipes.ThemedDrinkOrder)
+function Progression.themedDrinks(theme: string, level: number): { string }
+	local list = {}
+	for _, id in Recipes.ThemedDrinkOrder do
+		local d = Recipes.Drinks[id]
+		if d.Theme == theme and d.Level <= level then
+			table.insert(list, id)
+		end
+	end
+	return list
+end
+
+-- Ingrediente disponível agora: nível alcançado e, se for da estação, o tema certo em uso
+function Progression.ingredientAvailable(id: string, level: number, theme: string): boolean
+	local ingredient = Recipes.Ingredients[id]
+	return ingredient.Level <= level and (ingredient.Theme == nil or ingredient.Theme == theme)
+end
+
 function Progression.randomDrink(level: number, rng: Random): string
 	return Progression.randomFrom(Progression.drinksForLevel(level), level, rng)
 end
@@ -161,7 +179,8 @@ function Progression.unlocksBetween(fromLevel: number, toLevel: number): ({ stri
 	end
 	for _, id in Recipes.IngredientOrder do
 		local lv = Recipes.Ingredients[id].Level
-		if lv > fromLevel and lv <= toLevel then
+		-- os da estação não são anunciados no nível: aparecem na bandeja quando o tema entra em uso
+		if lv > fromLevel and lv <= toLevel and not Recipes.Ingredients[id].Theme then
 			table.insert(ingredients, id)
 		end
 	end

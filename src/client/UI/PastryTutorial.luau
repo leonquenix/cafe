@@ -419,7 +419,7 @@ function PastryTutorial.show(pastryId: string?)
 	-- aviso curtinho dos erros
 	local note = text(
 		panel,
-		if narrow then "Cru ou queimado: não paga o quitute\nAssar de novo: 70% do preço" else "Cru ou queimado: não paga o quitute  ·  Assar de novo: 70% do preço",
+		if narrow then "Cru ou queimado: não paga o quitute\nQuitute errado: pedido errado" else "Cru ou queimado: não paga o quitute  ·  Quitute errado: pedido errado",
 		UDim2.fromScale(0.5, if narrow then 0.845 else 0.755),
 		UDim2.fromScale(0.9, if narrow then 0.07 else 0.055),
 		Theme.WoodDark

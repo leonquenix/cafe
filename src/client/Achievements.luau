@@ -11,9 +11,12 @@ local Achievements = {}
 
 export type Kind = "Drink" | "Pastry"
 
--- Receitas de cada aba do livro, na ordem
+-- Receitas de cada aba do livro, na ordem (as bebidas da estação vêm no fim)
+local DRINKS = table.clone(Recipes.DrinkOrder)
+table.move(Recipes.ThemedDrinkOrder, 1, #Recipes.ThemedDrinkOrder, #DRINKS + 1, DRINKS)
+
 function Achievements.ids(kind: Kind): { string }
-	return if kind == "Drink" then Recipes.DrinkOrder else Catalog.PastryOrder
+	return if kind == "Drink" then DRINKS else Catalog.PastryOrder
 end
 
 function Achievements.name(kind: Kind, id: string): string

@@ -114,46 +114,64 @@ Catalog.DecorOrder = {
 	"Lanterns",
 	"Record",
 	"Stove",
+	"EasterCatEars",
 	"EasterBasket",
 	"EasterWreath",
 	"EasterBunting",
 	"EasterPlantBunny",
 	"EasterWindowGarland",
 	"EasterFootprints",
+	"EasterTablecloth",
+	"EasterCenterpiece",
+	"HalloweenCatHorns",
 	"HalloweenWebs",
 	"HalloweenWall",
 	"HalloweenPumpkins",
 	"HalloweenGhosts",
 	"HalloweenZombieHand",
 	"HalloweenMummy",
+	"HalloweenTablecloth",
+	"HalloweenCenterpiece",
 	"ChristmasCatHat",
 	"ChristmasWreath",
+	"ChristmasCandles",
 	"ChristmasGarland",
+	"ChristmasRug",
 	"ChristmasTree",
+	"ChristmasTablecloth",
+	"ChristmasCenterpiece",
 	"LoveCatTiara",
 	"LoveCounterCards",
 	"LoveWallFrames",
 	"LoveRug",
 	"LoveWindowHearts",
 	"LoveHeartBunting",
+	"LoveTablecloth",
+	"LoveCenterpiece",
 	"PatrickCatHat",
 	"PatrickCauldron",
 	"PatrickCloverBunting",
 	"PatrickRug",
 	"PatrickWindowClovers",
 	"PatrickLeprechaun",
+	"PatrickTablecloth",
+	"PatrickCenterpiece",
 	"CarnivalCatMask",
 	"CarnivalTambourine",
 	"CarnivalConfetti",
 	"CarnivalStreamers",
 	"CarnivalWindowMasks",
 	"CarnivalUmbrellas",
+	"CarnivalTablecloth",
+	"CarnivalCenterpiece",
 	"JuninaCatHat",
 	"JuninaCounterBasket",
 	"JuninaWallDaisies",
 	"JuninaRug",
 	"JuninaFlags",
 	"JuninaWindowBalloons",
+	"JuninaTablecloth",
+	"JuninaCenterpiece",
 }
 Catalog.Decor = {
 	Rug = { Id = "Rug", Name = "Tapete de Lã", Description = "Quentinho pros pés.", Icon = "Rug", Cost = 80, Cozy = 1, Level = 1, Slot = "Rug" },
@@ -172,6 +190,19 @@ Catalog.Decor = {
 	Record = { Id = "Record", Name = "Vitrola", Description = "Um jazz baixinho no ar.", Icon = "Record", Cost = 220, Cozy = 2, Level = 5 },
 	Stove = { Id = "Stove", Name = "Fogão a Lenha", Description = "Estalinhos e calor de vó.", Icon = "Stove", Cost = 400, Cozy = 3, Level = 7 },
 	-- festas: cada enfeite é comprado separado e pode ser ligado/desligado na loja (perfil DecorHidden)
+	-- precisa do gatinho da vitrine (Requires): a tiara vai na cabeça dele
+	EasterCatEars = {
+		Id = "EasterCatEars",
+		Name = "Orelhinhas de Coelho",
+		Description = "Tiara de orelhinhas de coelho pro gatinho.",
+		Icon = "EasterCatEars",
+		Cost = 200,
+		Cozy = 1,
+		Level = 11,
+		Group = "Easter",
+		Requires = "Cat",
+		Slot = "CatHat",
+	},
 	EasterBasket = {
 		Id = "EasterBasket",
 		Name = "Cesta de Ovinhos",
@@ -231,6 +262,40 @@ Catalog.Decor = {
 		Cozy = 1,
 		Level = 12,
 		Group = "Easter",
+	},
+	EasterTablecloth = {
+		Id = "EasterTablecloth",
+		Name = "Toalhas Listradas",
+		Description = "Toalhas com listras pastel em todas as mesas.",
+		Icon = "EasterTablecloth",
+		Cost = 280,
+		Cozy = 1,
+		Level = 13,
+		Group = "Easter",
+		Slot = "Tablecloth",
+	},
+	EasterCenterpiece = {
+		Id = "EasterCenterpiece",
+		Name = "Ovo Embrulhado",
+		Description = "Um ovo de Páscoa embrulhado, com laço rosa, no meio de cada mesa.",
+		Icon = "EasterCenterpiece",
+		Cost = 260,
+		Cozy = 1,
+		Level = 14,
+		Group = "Easter",
+		Slot = "TableCenter",
+	},
+	HalloweenCatHorns = {
+		Id = "HalloweenCatHorns",
+		Name = "Chifrinhos",
+		Description = "Tiara de chifrinhos vermelhos pro gatinho.",
+		Icon = "HalloweenCatHorns",
+		Cost = 200,
+		Cozy = 1,
+		Level = 16,
+		Group = "Halloween",
+		Requires = "Cat",
+		Slot = "CatHat",
 	},
 	-- HalloweenWall era "Morceguinhos e Teias"; as teias viraram o HalloweenWebs (quem já tinha ganhou as duas)
 	HalloweenWebs = {
@@ -293,6 +358,28 @@ Catalog.Decor = {
 		Level = 20,
 		Group = "Halloween",
 	},
+	HalloweenTablecloth = {
+		Id = "HalloweenTablecloth",
+		Name = "Toalhas de Halloween",
+		Description = "Toalhas roxas com borda laranja em todas as mesas.",
+		Icon = "HalloweenTablecloth",
+		Cost = 300,
+		Cozy = 1,
+		Level = 18,
+		Group = "Halloween",
+		Slot = "Tablecloth",
+	},
+	HalloweenCenterpiece = {
+		Id = "HalloweenCenterpiece",
+		Name = "Caldeirão de Mesa",
+		Description = "Um caldeirãozinho soltando fumaça verde em cada mesa.",
+		Icon = "HalloweenCenterpiece",
+		Cost = 280,
+		Cozy = 1,
+		Level = 19,
+		Group = "Halloween",
+		Slot = "TableCenter",
+	},
 	-- precisa do gatinho da vitrine (Requires): o gorro vai na cabeça dele
 	ChristmasCatHat = {
 		Id = "ChristmasCatHat",
@@ -316,6 +403,16 @@ Catalog.Decor = {
 		Level = 23,
 		Group = "Christmas",
 	},
+	ChristmasCandles = {
+		Id = "ChristmasCandles",
+		Name = "Velinhas de Natal",
+		Description = "Três velinhas no balcão, com pinhas e visgo.",
+		Icon = "ChristmasCandles",
+		Cost = 260,
+		Cozy = 1,
+		Level = 24,
+		Group = "Christmas",
+	},
 	ChristmasGarland = {
 		Id = "ChristmasGarland",
 		Name = "Festão de Natal",
@@ -326,6 +423,17 @@ Catalog.Decor = {
 		Level = 25,
 		Group = "Christmas",
 	},
+	ChristmasRug = {
+		Id = "ChristmasRug",
+		Name = "Tapete de Rena",
+		Description = "Carinha de rena de nariz vermelho.",
+		Icon = "ChristmasRug",
+		Cost = 320,
+		Cozy = 1,
+		Level = 26,
+		Group = "Christmas",
+		Slot = "Rug",
+	},
 	ChristmasTree = {
 		Id = "ChristmasTree",
 		Name = "Árvore de Natal",
@@ -335,6 +443,28 @@ Catalog.Decor = {
 		Cozy = 2,
 		Level = 27,
 		Group = "Christmas",
+	},
+	ChristmasTablecloth = {
+		Id = "ChristmasTablecloth",
+		Name = "Toalhas de Natal",
+		Description = "Toalhas vermelhas com borda verde em todas as mesas.",
+		Icon = "ChristmasTablecloth",
+		Cost = 320,
+		Cozy = 1,
+		Level = 25,
+		Group = "Christmas",
+		Slot = "Tablecloth",
+	},
+	ChristmasCenterpiece = {
+		Id = "ChristmasCenterpiece",
+		Name = "Arvorezinha de Mesa",
+		Description = "Uma mini árvore de Natal com estrela dourada em cada mesa.",
+		Icon = "ChristmasCenterpiece",
+		Cost = 300,
+		Cozy = 1,
+		Level = 26,
+		Group = "Christmas",
+		Slot = "TableCenter",
 	},
 	-- Dia do Amor (níveis 31 a 34)
 	LoveCatTiara = {
@@ -400,6 +530,28 @@ Catalog.Decor = {
 		Level = 34,
 		Group = "Love",
 	},
+	LoveTablecloth = {
+		Id = "LoveTablecloth",
+		Name = "Toalhas de Pétalas",
+		Description = "Toalhas rosinha com pétalas de rosa em todas as mesas.",
+		Icon = "LoveTablecloth",
+		Cost = 320,
+		Cozy = 1,
+		Level = 32,
+		Group = "Love",
+		Slot = "Tablecloth",
+	},
+	LoveCenterpiece = {
+		Id = "LoveCenterpiece",
+		Name = "Arranjo de Rosa",
+		Description = "Rosa num vaso branco e uma velinha acesa em cada mesa.",
+		Icon = "LoveCenterpiece",
+		Cost = 300,
+		Cozy = 1,
+		Level = 33,
+		Group = "Love",
+		Slot = "TableCenter",
+	},
 	-- Dia de São Patrício (níveis 35 a 38)
 	PatrickCatHat = {
 		Id = "PatrickCatHat",
@@ -464,6 +616,28 @@ Catalog.Decor = {
 		Level = 38,
 		Group = "Patrick",
 	},
+	PatrickTablecloth = {
+		Id = "PatrickTablecloth",
+		Name = "Toalhas da Sorte",
+		Description = "Toalhas verdes com moedinhas de ouro em todas as mesas.",
+		Icon = "PatrickTablecloth",
+		Cost = 340,
+		Cozy = 1,
+		Level = 36,
+		Group = "Patrick",
+		Slot = "Tablecloth",
+	},
+	PatrickCenterpiece = {
+		Id = "PatrickCenterpiece",
+		Name = "Arranjo de Trevo",
+		Description = "Um trevo num vaso preto em cada mesa.",
+		Icon = "PatrickCenterpiece",
+		Cost = 300,
+		Cozy = 1,
+		Level = 37,
+		Group = "Patrick",
+		Slot = "TableCenter",
+	},
 	-- Carnaval (níveis 39 a 42)
 	CarnivalCatMask = {
 		Id = "CarnivalCatMask",
@@ -526,6 +700,28 @@ Catalog.Decor = {
 		Cozy = 1,
 		Level = 42,
 		Group = "Carnival",
+	},
+	CarnivalTablecloth = {
+		Id = "CarnivalTablecloth",
+		Name = "Toalhas de Carnaval",
+		Description = "Toalhas rosa, verde e azul com estrelas e confetes nas mesas.",
+		Icon = "CarnivalTablecloth",
+		Cost = 340,
+		Cozy = 1,
+		Level = 40,
+		Group = "Carnival",
+		Slot = "Tablecloth",
+	},
+	CarnivalCenterpiece = {
+		Id = "CarnivalCenterpiece",
+		Name = "Arranjo de Penas",
+		Description = "Penas de pavão num vaso em cada mesa.",
+		Icon = "CarnivalCenterpiece",
+		Cost = 300,
+		Cozy = 1,
+		Level = 41,
+		Group = "Carnival",
+		Slot = "TableCenter",
 	},
 	-- Festa Junina (níveis 43 a 46)
 	JuninaCatHat = {
@@ -591,6 +787,28 @@ Catalog.Decor = {
 		Level = 46,
 		Group = "Junina",
 	},
+	JuninaTablecloth = {
+		Id = "JuninaTablecloth",
+		Name = "Toalhas Xadrez",
+		Description = "Toalhas xadrez amarela, vermelha e verde nas mesas.",
+		Icon = "JuninaTablecloth",
+		Cost = 340,
+		Cozy = 1,
+		Level = 44,
+		Group = "Junina",
+		Slot = "Tablecloth",
+	},
+	JuninaCenterpiece = {
+		Id = "JuninaCenterpiece",
+		Name = "Arranjo de Girassol",
+		Description = "Girassol num vaso azul e uma mini fogueira em cada mesa.",
+		Icon = "JuninaCenterpiece",
+		Cost = 320,
+		Cozy = 1,
+		Level = 45,
+		Group = "Junina",
+		Slot = "TableCenter",
+	},
 } :: { [string]: Decor }
 
 -- Grupos da aba Decoração (um título por grupo, nesta ordem). Icon = sprite do título.
@@ -612,6 +830,8 @@ Catalog.DecorGroups = {
 Catalog.DecorSlots = {
 	CatHat = { Text = "Um enfeite por vez." },
 	Rug = { Text = "Um tapete por vez." },
+	Tablecloth = { Text = "Uma toalha por vez." },
+	TableCenter = { Text = "Um arranjo por vez." },
 } :: { [string]: { Text: string } }
 
 -- Pelagens do gatinho da vitrine (escolhida no pop-up de compra; o visual fica em client/Decor).
@@ -747,7 +967,6 @@ Catalog.CozyBonus = 0.02 -- cada ponto de aconchego: +2% em todos os pagamentos
 Catalog.PastryQuality = { Skipped = 0, Ok = 1, Perfect = 2, Raw = 3, Burnt = 4 }
 Catalog.PerfectPastryBonus = 1.25
 Catalog.BadPastryFactor = 0 -- cru ou queimado conta como item errado: o cliente leva, mas não paga o doce
-Catalog.RetryPastryFactor = 0.7 -- assar de novo custa 70% do preço do doce
 
 function Catalog.isBadPastry(quality: number): boolean
 	return quality == Catalog.PastryQuality.Raw or quality == Catalog.PastryQuality.Burnt
@@ -764,12 +983,6 @@ function Catalog.pastryValue(id: string, quality: number): number
 		return pastry.Price * Catalog.BadPastryFactor
 	end
 	return pastry.Price
-end
-
--- Custo de assar de novo: 70% do preço do doce (pelo menos $1)
-function Catalog.retryCost(id: string): number
-	local price = Catalog.Pastries[id].Price
-	return math.clamp(math.floor(price * Catalog.RetryPastryFactor + 0.5), 1, price)
 end
 
 function Catalog.upgradeCost(id: string, currentLevel: number): number?

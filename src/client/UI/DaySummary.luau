@@ -1,9 +1,10 @@
 --!strict
 -- Placar do fim do dia: faturamento, bebidas entregues, reviews divertidos,
 -- XP subindo e — se subir de nível — uma tela de "você aprendeu receitas novas!".
--- Ao abrir toca um som de conquista (dia bom) ou um som triste, e depois os grilos da noite
+-- Logo depois do Faturamento somar, toca um som de conquista (dia bom) ou um som triste, e depois os grilos da noite
 -- (até o jogador clicar em "Começar Dia"); subir de nível toca uma fanfarra.
 
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -47,10 +48,11 @@ DaySummary.BadStart = 0.25 -- pula o silêncio do começo
 DaySummary.BadLength = 6
 DaySummary.GoodVolume = 0.292
 DaySummary.BadVolume = 0.4
--- fanfarra de trompetes do nível novo / receitas novas: mais aguda (Speed) e aveludada (agudos abafados)
-DaySummary.LevelUpSound = "rbxassetid://1845399641"
-DaySummary.LevelUpVolume = 0.425
-DaySummary.LevelUpSpeed = 1.15
+-- música do nível novo / receitas novas (aveludada: agudos abafados); a gravação é bem mais baixa que a
+-- fanfarra antiga (1845399641), por isso o volume maior
+DaySummary.LevelUpSound = "rbxassetid://140231021022259"
+DaySummary.LevelUpVolume = 1
+DaySummary.LevelUpSpeed = 1
 -- ambiente noturno com grilos, em loop depois do som do fim do dia
 -- (a gravação é bem mais baixa que as músicas, por isso o volume acima de 1)
 DaySummary.NightSound = "rbxassetid://9112835836" -- grilo solitário, cricrilos espaçados e corujas
@@ -342,7 +344,7 @@ local function unlockCard(scope: any, kind: UnlockKind, id: string, order: numbe
 	elseif kind == "ingredient" then
 		art = PixelArt.ingredient(id)
 		title = Recipes.Ingredients[id].Name
-		subtitle = "Novo ingrediente na bancada!"
+		subtitle = if Recipes.inTray(id) then "Novo na bandeja de especiarias!" else "Novo ingrediente na bancada!"
 	elseif kind == "modifier" then
 		art = PixelArt.draw(Sprites.Spoon)
 		title = Recipes.Modifiers[id].Name
@@ -555,6 +557,24 @@ end
 
 function DaySummary.init(gui: PlayerGui)
 	playerGui = gui
+	-- carrega as músicas do placar já na entrada e deixa os Sounds parados no SoundService: sem isso cada
+	-- som novo só começava a baixar/carregar quando o placar abria e a música entrava atrasada
+	local folder = Instance.new("Folder")
+	folder.Name = "DaySummaryPreload"
+	local list = {}
+	for _, id in { DaySummary.GoodSound, DaySummary.BadSound, DaySummary.LevelUpSound, DaySummary.NightSound, Sfx.Sounds.CoinsCount.Id } do
+		local sound = Instance.new("Sound")
+		sound.SoundId = id
+		sound.Volume = 0
+		sound.Parent = folder
+		table.insert(list, sound)
+	end
+	folder.Parent = SoundService
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync(list)
+		end)
+	end)
 end
 
 function DaySummary.show(summary: Summary, onContinue: () -> ())
@@ -562,25 +582,35 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 
 	local avgStars = DaySummary.rating(summary)
 	local good = avgStars >= DaySummary.GoodDayStars
-	local sting = playSound(if good then DaySummary.GoodSound else DaySummary.BadSound, if good then DaySummary.GoodVolume else DaySummary.BadVolume, 1, true)
-	if not good then
-		sting.TimePosition = DaySummary.BadStart
-		-- corte manual: o Ended não dispara, então os grilos entram depois do fade
-		task.delay(DaySummary.BadLength, function()
-			if sting.Parent then
-				local fade = TweenService:Create(sting, TweenInfo.new(0.6), { Volume = 0 })
-				fade.Completed:Once(function()
-					sting:Destroy()
-					startNight()
-				end)
-				fade:Play()
-			end
-		end)
-	end
-	-- grilos depois do som (ou logo, se o som não carregar)
 	nightWanted = true
-	sting.Ended:Once(startNight)
-	task.delay(9, startNight)
+	-- clique em "Começar Dia" com a animação rodando: pula tudo (inclusive a música)
+	local wantContinue = false
+	-- música do placar (dia bom ou ruim): entra logo depois do som do Faturamento somando
+	local musicStarted = false
+	local function startMusic()
+		if musicStarted or not nightWanted or wantContinue then
+			return
+		end
+		musicStarted = true
+		local sting = playSound(if good then DaySummary.GoodSound else DaySummary.BadSound, if good then DaySummary.GoodVolume else DaySummary.BadVolume, 1, true)
+		if not good then
+			sting.TimePosition = DaySummary.BadStart
+			-- corte manual: o Ended não dispara, então os grilos entram depois do fade
+			task.delay(DaySummary.BadLength, function()
+				if sting.Parent then
+					local fade = TweenService:Create(sting, TweenInfo.new(0.6), { Volume = 0 })
+					fade.Completed:Once(function()
+						sting:Destroy()
+						startNight()
+					end)
+					fade:Play()
+				end
+			end)
+		end
+		-- grilos depois do som (ou logo, se o som não carregar)
+		sting.Ended:Once(startNight)
+		task.delay(9, startNight)
+	end
 
 	-- saldo total: começa no que havia antes do dia e recebe vendas e gorjetas
 	local totalMoney = peek(State.Money) :: number
@@ -626,15 +656,17 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 	end
 	for _, o in summary.orders do
 		if Recipes.Drinks[o.drink] then
-			addTile(o.drink, o.wrong, drinkGlass(o.drink), Recipes.Drinks[o.drink].Name)
+			-- quitute errado com a bebida certa: só o card do quitute fica vermelho
+			addTile(o.drink, o.wrong and o.problem ~= "WrongPastry", drinkGlass(o.drink), Recipes.Drinks[o.drink].Name)
 		end
 		if o.pastry and Catalog.Pastries[o.pastry] then
 			addTile(o.pastry, not o.pastryOk, pastryArt(o.pastry), Catalog.Pastries[o.pastry].Name)
 		end
 	end
-	-- 7 por linha em 2 linhas; com mais itens, mais colunas e cards menores até tudo caber
+	-- 7 por linha em até 3 linhas (a grade desce até o fim do card: o nível fica embaixo dos comentários);
+	-- com mais itens, mais colunas e cards menores até tudo caber
 	local gridCols = 7
-	while math.ceil(#tiles / gridCols) * 0.51 * 7 / gridCols > 1 do
+	while math.ceil(#tiles / gridCols) * 0.311 * 7 / gridCols > 1 do
 		gridCols += 1
 	end
 	local gridShrink = 7 / gridCols
@@ -728,7 +760,7 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 		Name = "Next",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.fromScale(1, 0.5),
-		Size = UDim2.fromScale(0.3, 0.72),
+		Size = UDim2.fromScale(0.26, 0.72),
 		BackgroundColor3 = Theme.SageDark,
 		Font = Theme.Font,
 		TextScaled = true,
@@ -837,11 +869,12 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 								Name = "Drinks",
 								BackgroundTransparency = 1,
 								Position = UDim2.fromScale(0, 0.46),
-								Size = UDim2.fromScale(1, 0.54),
+								-- passa da coluna e vai até o fim do card (o rodapé da esquerda ficou livre)
+								Size = UDim2.fromScale(1, 0.884),
 								[Children] = {
 									scope:New("UIGridLayout")({
-										CellSize = UDim2.fromScale(0.13 * gridShrink, 0.47 * gridShrink),
-										CellPadding = UDim2.fromScale(0.015 * gridShrink, 0.04 * gridShrink),
+										CellSize = UDim2.fromScale(0.13 * gridShrink, 0.287 * gridShrink),
+										CellPadding = UDim2.fromScale(0.015 * gridShrink, 0.024 * gridShrink),
 										SortOrder = Enum.SortOrder.LayoutOrder,
 									}),
 									tiles,
@@ -875,7 +908,8 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 							}),
 						},
 					}),
-					-- rodapé: XP + botão
+					-- rodapé: XP + botão, os dois embaixo dos comentários (mesmo começo e mesmo fim da coluna da
+					-- direita), deixando o lado esquerdo livre para a grade de entregues
 					scope:New("Frame")({
 						Name = "Footer",
 						BackgroundTransparency = 1,
@@ -886,20 +920,20 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 								Name = "XP",
 								BackgroundColor3 = Theme.Paper,
 								AnchorPoint = Vector2.new(0, 0.5),
-								Position = UDim2.fromScale(0, 0.5),
-								Size = UDim2.fromScale(0.42, 1),
+								Position = UDim2.fromScale(0.52, 0.5),
+								Size = UDim2.fromScale(0.2, 0.86),
 								[Children] = {
 									xpCup(scope, xpFill, xpLevel, levelBadgeScale),
 									label(scope, scope:Computed(function(use)
 										return `Nível {use(xpLevel)}`
 									end), {
-										Position = UDim2.fromScale(0.36, 0.16),
-										Size = UDim2.fromScale(0.6, 0.36),
+										Position = UDim2.fromScale(0.54, 0.16),
+										Size = UDim2.fromScale(0.42, 0.36),
 										TextXAlignment = Enum.TextXAlignment.Left,
 									}),
 									label(scope, xpText, {
-										Position = UDim2.fromScale(0.36, 0.56),
-										Size = UDim2.fromScale(0.6, 0.28),
+										Position = UDim2.fromScale(0.54, 0.56),
+										Size = UDim2.fromScale(0.42, 0.28),
 										TextXAlignment = Enum.TextXAlignment.Left,
 										TextColor3 = Theme.SageDark,
 									}),
@@ -939,8 +973,14 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 		end
 	end
 
+	-- O botão aparece assim que o placar entra (antes ele só surgia no fim de toda a animação, ~10 s,
+	-- e se algo travasse a sequência nunca aparecia). Clicar com a animação ainda rodando pula direto
+	-- pro fim: mostra a tela de nível novo (se houver) e, ao fechá-la, começa o dia.
+	local skipping = false
+	local sequenceDone = false
+	local levelUpOpen = false
 	local continued = false
-	nextButton.Activated:Connect(function()
+	local function continueDay()
 		if continued then
 			return
 		end
@@ -954,16 +994,46 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 				Fusion.doCleanup(scope)
 			end)
 		end)
+	end
+	local function revealNext()
+		if not peek(continueVisible) then
+			continueVisible:set(true)
+			popIn(nextButton)
+		end
+	end
+	nextButton.Activated:Connect(function()
+		if levelUpOpen then
+			return
+		end
+		if sequenceDone then
+			continueDay()
+		else
+			skipping = true
+			wantContinue = true
+		end
 	end)
 
+	-- espera que some quando o jogador pula a animação (task.wait roda mesmo com a janela sem renderizar)
+	local function pause(t: number)
+		if not skipping then
+			task.wait(t)
+		end
+	end
+
 	-- sequência de animação
-	task.spawn(function()
+	local function sequence()
 		tween(card, 0.6, { Position = UDim2.fromScale(0.5, 0.5) }, Enum.EasingStyle.Back)
 		task.wait(0.6)
+		revealNext()
 
 		-- faturamento: o saldo recebe as vendas e depois as gorjetas
 		local function countUp(from: number, amount: number, text: string, duration: number)
 			gainText:set(text)
+			if skipping then
+				shownMoney:set(from + amount)
+				gainScale.Scale = 1
+				return
+			end
 			if amount > 0 then
 				-- o valor entra no caixa junto com a contagem (abaixo do som de êxito/dia ruim)
 				Sfx.play("CoinsCount")
@@ -972,76 +1042,103 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 			tween(gainScale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
 			local t0 = os.clock()
 			while true do
-				local a = math.min(1, (os.clock() - t0) / duration)
+				local a = if skipping then 1 else math.min(1, (os.clock() - t0) / duration)
 				shownMoney:set(from + math.floor(amount * (1 - (1 - a) ^ 3)))
 				if a >= 1 then
 					break
 				end
-				RunService.RenderStepped:Wait()
+				task.wait()
 			end
-			task.wait(0.35)
+			pause(0.35)
 		end
 		local sales = summary.earned - summary.tips
 		countUp(moneyBefore, sales, `+${sales} em vendas`, 1.2)
 		if summary.tips > 0 then
 			countUp(moneyBefore + sales, summary.tips, `+${summary.tips} em gorjetas`, 0.7)
 		end
+		startMusic()
 
 		for i, t in tiles do
 			local s = t:FindFirstChildOfClass("UIScale") :: UIScale
-			task.delay((i - 1) * 0.08, function()
-				tween(s, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
-			end)
+			if skipping then
+				s.Scale = 1
+			else
+				task.delay((i - 1) * 0.08, function()
+					tween(s, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+				end)
+			end
 		end
-		task.wait(0.3 + #tiles * 0.08)
+		pause(0.3 + #tiles * 0.08)
 
 		for _, r in reviewCards do
 			local s = r:FindFirstChildOfClass("UIScale") :: UIScale
-			tween(s, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
-			task.wait(0.7)
+			if skipping then
+				s.Scale = 1
+			else
+				tween(s, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
+				pause(0.7)
+			end
 		end
 
 		-- XP enchendo (pode atravessar vários níveis)
 		xpText:set(`+{summary.xpGained} XP`)
 		local level, xp, remaining = summary.levelBefore, summary.xpBefore, summary.xpGained
-		local leveled = false
-		while remaining > 0 do
+		while remaining > 0 and not skipping do
 			local need = Progression.xpToNext(level)
 			local step = math.min(remaining, need - xp)
 			local from, to = xp / need, (xp + step) / need
 			local dur = 0.4 + 0.8 * (to - from)
 			local s0 = os.clock()
 			while true do
-				local a = math.min(1, (os.clock() - s0) / dur)
+				local a = if skipping then 1 else math.min(1, (os.clock() - s0) / dur)
 				xpFill:set(from + (to - from) * a)
 				if a >= 1 then
 					break
 				end
-				RunService.RenderStepped:Wait()
+				task.wait()
 			end
 			xp += step
 			remaining -= step
 			if xp >= need then
 				level += 1
 				xp = 0
-				leveled = true
 				xpLevel:set(level)
 				xpFill:set(0)
 				levelBadgeScale.Scale = 1.5
 				tween(levelBadgeScale, 0.4, { Scale = 1 }, Enum.EasingStyle.Back)
-				task.wait(0.25)
+				pause(0.25)
 			end
 		end
+		-- valores finais (também cobre o pulo no meio da conta)
+		xpLevel:set(summary.levelAfter)
+		xpFill:set(summary.xpAfter / Progression.xpToNext(summary.levelAfter))
 
-		task.wait(0.4)
-		if leveled then
-			showLevelUp(scope, gui :: any, summary.levelBefore, summary.levelAfter, function()
-				continueVisible:set(true)
-				popIn(nextButton)
-			end)
+		pause(0.4)
+	end
+
+	task.spawn(function()
+		local ok, err = xpcall(sequence, debug.traceback)
+		if not ok then
+			warn("[DaySummary] animação do placar falhou:", err)
+			card.Position = UDim2.fromScale(0.5, 0.5)
+		end
+		startMusic()
+		sequenceDone = true
+		local function afterLevelUp()
+			levelUpOpen = false
+			revealNext()
+			if wantContinue then
+				continueDay()
+			end
+		end
+		if summary.levelAfter > summary.levelBefore then
+			levelUpOpen = true
+			local shown = pcall(showLevelUp, scope, gui :: any, summary.levelBefore, summary.levelAfter, afterLevelUp)
+			if not shown then
+				afterLevelUp()
+			end
 		else
-			continueVisible:set(true)
-			popIn(nextButton)
+			afterLevelUp()
 		end
 	end)
 end

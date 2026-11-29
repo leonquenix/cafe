@@ -7,6 +7,7 @@ export type Ingredient = {
 	Name: string,
 	Liquid: Color3, -- cor da camada no copo
 	Level: number,
+	Theme: string?, -- só aparece (na bandeja) com este tema da fachada em uso (Catalog.Themes)
 }
 
 export type Drink = {
@@ -17,13 +18,36 @@ export type Drink = {
 	Price: number,
 	Level: number,
 	Secret: boolean?, -- fora do cardápio/livro: só um cliente específico pede
+	Theme: string?, -- bebida da estação: só é pedida com este tema da fachada em uso (Catalog.Themes)
 }
 
 local Recipes = {}
 
 Recipes.MaxPortions = 4
 
-Recipes.IngredientOrder = { "Coffee", "Milk", "Chocolate", "Caramel", "Matcha", "Cinnamon", "Cream" }
+-- Ordem canônica de todos os ingredientes (camadas no copo, textos das receitas, desbloqueios)
+Recipes.IngredientOrder = {
+	"Coffee",
+	"Milk",
+	"Chocolate",
+	"Caramel",
+	"Matcha",
+	"Cinnamon",
+	"Cream",
+	"Vanilla",
+	"Honey",
+	"Hazelnut",
+	"PumpkinSyrup",
+	"EggYolk",
+}
+
+-- Barra principal do preparo (a canela fica aqui: é usada desde o nível 6, antes da bandeja)
+Recipes.BarOrder = { "Coffee", "Milk", "Chocolate", "Caramel", "Matcha", "Cinnamon", "Cream" }
+
+-- Bandeja de especiarias: botão no fim da barra, liberado no nível TrayLevel. Os ingredientes com Theme
+-- só aparecem nela enquanto aquele tema da fachada está em uso.
+Recipes.TrayLevel = 11
+Recipes.TrayOrder = { "Vanilla", "Honey", "Hazelnut", "PumpkinSyrup", "EggYolk" }
 
 Recipes.Ingredients = {
 	Coffee = { Id = "Coffee", Name = "Café", Liquid = Color3.fromRGB(74, 44, 30), Level = 1 },
@@ -33,6 +57,17 @@ Recipes.Ingredients = {
 	Matcha = { Id = "Matcha", Name = "Matcha", Liquid = Color3.fromRGB(128, 170, 78), Level = 4 },
 	Cinnamon = { Id = "Cinnamon", Name = "Canela", Liquid = Color3.fromRGB(176, 104, 58), Level = 6 },
 	Cream = { Id = "Cream", Name = "Chantilly", Liquid = Color3.fromRGB(255, 250, 240), Level = 9 },
+	Vanilla = { Id = "Vanilla", Name = "Baunilha", Liquid = Color3.fromRGB(240, 214, 160), Level = 11 },
+	Honey = { Id = "Honey", Name = "Mel", Liquid = Color3.fromRGB(236, 168, 44), Level = 15 },
+	Hazelnut = { Id = "Hazelnut", Name = "Avelã", Liquid = Color3.fromRGB(150, 94, 54), Level = 18 },
+	PumpkinSyrup = {
+		Id = "PumpkinSyrup",
+		Name = "Calda de Abóbora",
+		Liquid = Color3.fromRGB(232, 124, 40),
+		Level = 11,
+		Theme = "Halloween",
+	},
+	EggYolk = { Id = "EggYolk", Name = "Gema", Liquid = Color3.fromRGB(250, 200, 64), Level = 11, Theme = "Christmas" },
 } :: { [string]: Ingredient }
 
 Recipes.DrinkOrder = {
@@ -50,7 +85,17 @@ Recipes.DrinkOrder = {
 	"CaramelSupreme",
 	"MatchaCloud",
 	"HouseSpecial",
+	"VanillaLatte",
+	"VanillaCream",
+	"HoneyMilk",
+	"HoneyLatte",
+	"HazelnutLatte",
+	"HazelnutMocha",
 }
+
+-- Bebidas da estação (Drink.Theme): ficam fora do cardápio escolhido; com o tema em uso, entram sozinhas
+-- nos pedidos (Progression.themedDrinks). Aparecem no fim do livro de receitas.
+Recipes.ThemedDrinkOrder = { "PumpkinSpiceLatte", "Eggnog" }
 
 -- Bebidas secretas (easter egg): não entram no cardápio, no livro nem na maestria
 Recipes.SecretDrinkOrder = { "TripleMilk" }
@@ -74,7 +119,20 @@ Recipes.Drinks = {
 	CaramelSupreme = drink("CaramelSupreme", "Caramelo Supremo", 14, 30, true, { Coffee = 1, Milk = 1, Caramel = 1, Cream = 1 }),
 	MatchaCloud = drink("MatchaCloud", "Matcha Nuvem", 17, 30, true, { Matcha = 1, Milk = 1, Cinnamon = 1, Cream = 1 }),
 	HouseSpecial = drink("HouseSpecial", "Especial da Casa", 21, 36, true, { Coffee = 1, Chocolate = 1, Caramel = 1, Cream = 1 }),
+	-- bandeja de especiarias
+	VanillaLatte = drink("VanillaLatte", "Latte de Baunilha", 11, 24, true, { Coffee = 1, Milk = 1, Vanilla = 1 }),
+	VanillaCream = drink("VanillaCream", "Creme de Baunilha", 12, 26, false, { Milk = 2, Vanilla = 1, Cream = 1 }),
+	HoneyMilk = drink("HoneyMilk", "Leite com Mel", 15, 24, true, { Milk = 2, Honey = 1 }),
+	HoneyLatte = drink("HoneyLatte", "Latte de Mel", 16, 30, true, { Coffee = 1, Milk = 2, Honey = 1 }),
+	HazelnutLatte = drink("HazelnutLatte", "Latte de Avelã", 18, 30, true, { Coffee = 1, Milk = 1, Hazelnut = 1 }),
+	HazelnutMocha = drink("HazelnutMocha", "Mocha de Avelã", 19, 34, true, { Coffee = 1, Chocolate = 1, Milk = 1, Hazelnut = 1 }),
+	-- da estação
+	PumpkinSpiceLatte = drink("PumpkinSpiceLatte", "Latte de Abóbora", 15, 34, true, { Coffee = 1, Milk = 1, PumpkinSyrup = 1, Cinnamon = 1 }),
+	Eggnog = drink("Eggnog", "Gemada", 22, 36, true, { Milk = 1, EggYolk = 1, Honey = 1, Cinnamon = 1 }),
 } :: { [string]: Drink }
+
+Recipes.Drinks.PumpkinSpiceLatte.Theme = "Halloween"
+Recipes.Drinks.Eggnog.Theme = "Christmas"
 
 Recipes.Drinks.TripleMilk = drink("TripleMilk", "Leite Triplo", 1, 10, true, { Milk = 3 })
 Recipes.Drinks.TripleMilk.Secret = true
@@ -252,6 +310,11 @@ function Recipes.count(list: { string }): { [string]: number }
 		counts[id] = (counts[id] or 0) + 1
 	end
 	return counts
+end
+
+-- Ingrediente que fica na bandeja de especiarias (não na barra principal)?
+function Recipes.inTray(id: string): boolean
+	return table.find(Recipes.TrayOrder, id) ~= nil
 end
 
 -- Ordem canônica das porções de uma bebida (usada pra desenhar ícones / o copo pronto)

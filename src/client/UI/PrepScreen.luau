@@ -40,10 +40,10 @@ local closeCurrent: ((onClosed: () -> ()) -> ())? = nil
 local playerGui: PlayerGui
 
 local TABS = {
-	{ Id = "Upgrades", Name = "Melhorias" },
-	{ Id = "Pastries", Name = "Quitutes" },
 	{ Id = "Decor", Name = "Decoração" },
-	{ Id = "Menu", Name = "Cardápio" },
+	{ Id = "Upgrades", Name = "Melhorias" },
+	{ Id = "Menu", Name = "Cafés" },
+	{ Id = "Pastries", Name = "Quitutes" },
 }
 
 function PrepScreen.init(gui: PlayerGui)
@@ -683,7 +683,7 @@ end
 
 function PrepScreen.show(onOpen: () -> (), initialTab: string?)
 	local scope = Fusion.scoped(Fusion)
-	local tab = scope:Value(initialTab or "Upgrades")
+	local tab = scope:Value(initialTab or "Decor")
 	local selection = scope:Value(table.clone(peek(State.Menu) :: { string }))
 
 	local pages = {

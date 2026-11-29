@@ -25,6 +25,7 @@ type Order = {
 	assignedAt: number,
 	kind: number,
 	pastryQuality: number, -- Catalog.PastryQuality; -1 = o pop-up do forno ainda está aberto
+	pastryBaked: string, -- quitute que o jogador escolheu e assou ("" = nenhum / fechou no X)
 }
 type Delivered = {
 	drink: string,
@@ -268,7 +269,13 @@ local function chooseDrink(data: DataService.Data, entry: PlanEntry): string
 			end
 		end
 		return choc[rng:NextInteger(1, #choc)]
-	elseif entry.kind == Kind.Critic then
+	end
+	-- bebida da estação (Halloween, Natal...): com o tema da fachada em uso, 1 em cada 4 pedidos
+	local seasonal = Progression.themedDrinks(data.Theme, data.Level)
+	if #seasonal > 0 and rng:NextNumber() < 0.25 then
+		return seasonal[rng:NextInteger(1, #seasonal)]
+	end
+	if entry.kind == Kind.Critic then
 		-- o crítico prefere o que tem de mais caro no cardápio
 		local sorted = table.clone(menu)
 		table.sort(sorted, function(a, b)
@@ -438,6 +445,7 @@ local function onRequestOrder(index: number, player: Player?)
 			assignedAt = os.clock(),
 			kind = entry.kind,
 			pastryQuality = 0,
+			pastryBaked = "",
 		}
 		order.pastry = choosePastry(data, entry, session.forcePastry and index == 1)
 		order.pastryQuality = if order.pastry ~= "" then -1 else 0
@@ -453,10 +461,19 @@ local function onRequestOrder(index: number, player: Player?)
 	}, player)
 end
 
--- Como o doce saiu: "" (ok/perfeito ou sem doce no pedido) | "NoPastry" | "RawPastry" | "BurntPastry"
+-- O jogador assou outro quitute, não o pedido: conta como pedido errado, qualquer que seja o ponto
+local function wrongPastry(order: Order): boolean
+	local q = order.pastryQuality
+	return order.pastry ~= "" and q ~= -1 and q ~= Catalog.PastryQuality.Skipped and order.pastryBaked ~= order.pastry
+end
+
+-- Como o doce saiu: "" (ok/perfeito ou sem doce no pedido) | "NoPastry" | "RawPastry" | "BurntPastry" | "WrongPastry"
 local function pastryProblem(order: Order): string
 	if order.pastry == "" then
 		return ""
+	end
+	if wrongPastry(order) then
+		return "WrongPastry"
 	end
 	local q = order.pastryQuality
 	if q == Catalog.PastryQuality.Raw then
@@ -480,7 +497,7 @@ local function grant(session: Session, data: DataService.Data, order: Order, mul
 	if modifier then
 		value *= 1 + Recipes.Modifiers[modifier].Bonus
 	end
-	if order.pastry ~= "" then
+	if order.pastry ~= "" and problem ~= "WrongPastry" then
 		value += Catalog.pastryValue(order.pastry, math.max(order.pastryQuality, 0))
 	end
 	-- aconchego (decoração) e maestria da bebida
@@ -549,32 +566,50 @@ local function onSubmit(payload: any, player: Player?)
 	local problem = if #payload.ingredients > Recipes.MaxPortions
 		then "Ingredients"
 		else Recipes.orderProblem(order.drink, modifier, payload.ingredients, payload.mixed, payload.stirred)
+	-- o servidor confere o quitute assado com o pedido (o cliente só conta qual escolheu)
+	local wrongPick = wrongPastry(order)
 
-	if problem ~= "" then
-		-- bebida errada: o cliente leva mesmo assim e não paga a bebida;
-		-- se o pedido tinha doce, o doce é pago normalmente (cru/queimado continua pagando menos)
+	if problem ~= "" or wrongPick then
+		-- pedido errado: o cliente leva mesmo assim e só paga o que veio certo.
+		-- Bebida errada: paga só o doce (cru/queimado continua pagando menos; quitute errado não paga).
+		-- Bebida certa com quitute errado: paga só a bebida, sem bônus de rapidez nem gorjeta.
 		session.order = nil
 		local entry = session.plan[order.customerId]
 		if entry then
 			entry.status = "wrong"
 		end
-		local earned = 0
-		if order.pastry ~= "" then
-			local value = Catalog.pastryValue(order.pastry, math.max(order.pastryQuality, 0))
-			value *= 1 + cozy(data) * Catalog.CozyBonus
-			if order.kind == Kind.Kid then
-				value *= 0.6
+		local value = 0
+		if problem ~= "" then
+			if order.pastry ~= "" and not wrongPick then
+				value = Catalog.pastryValue(order.pastry, math.max(order.pastryQuality, 0))
 			end
-			earned = if value > 0 then math.max(1, math.floor(value + 0.5)) else 0
+		else
+			problem = "WrongPastry"
+			local d = Recipes.Drinks[order.drink]
+			value = d.Price
+			if modifier then
+				value *= 1 + Recipes.Modifiers[modifier].Bonus
+			end
+			if data.Mastered[order.drink] then
+				value *= 1 + Recipes.MasteryBonus
+			end
+			data.DrinksServed += 1
+			data.DrinkStats[order.drink] = (data.DrinkStats[order.drink] or 0) + 1
 		end
+		value *= 1 + cozy(data) * Catalog.CozyBonus
+		if order.kind == Kind.Kid then
+			value *= 0.6
+		end
+		local earned = if value > 0 then math.max(1, math.floor(value + 0.5)) else 0
 		session.wrong += 1
 		session.xp += 2
 		session.earned += earned
 		data.Money += earned
 		data.TotalEarned += earned
 		local q = order.pastryQuality
+		local pastryOk = order.pastry ~= "" and not wrongPick and (q == Catalog.PastryQuality.Ok or q == Catalog.PastryQuality.Perfect)
 		-- o doce saiu certo mesmo com a bebida errada: conta para as conquistas do doce
-		if order.pastry ~= "" and (q == Catalog.PastryQuality.Ok or q == Catalog.PastryQuality.Perfect) then
+		if pastryOk then
 			data.PastryStats[order.pastry] = (data.PastryStats[order.pastry] or 0) + 1
 		end
 		table.insert(session.delivered, {
@@ -585,7 +620,7 @@ local function onSubmit(payload: any, player: Player?)
 			wrong = true,
 			problem = problem,
 			pastry = order.pastry,
-			pastryOk = q == Catalog.PastryQuality.Ok or q == Catalog.PastryQuality.Perfect,
+			pastryOk = pastryOk,
 		})
 		Net.OrderResult.sendTo({ orderId = payload.orderId, success = false, problem = problem, earned = earned, tip = 0, tier = 0 }, player)
 		resolve(player, session, data)
@@ -610,6 +645,8 @@ local function onPastryDone(payload: any, player: Player?)
 		return
 	end
 	order.pastryQuality = math.clamp(payload.quality, 0, Catalog.PastryQuality.Burnt)
+	-- qual quitute foi assado; se não for o do pedido, a entrega vira pedido errado (wrongPastry)
+	order.pastryBaked = if order.pastryQuality == Catalog.PastryQuality.Skipped then "" else tostring(payload.pastry)
 	order.assignedAt = os.clock()
 end
 
@@ -630,26 +667,6 @@ local function onPause(on: boolean, player: Player?)
 			session.order.assignedAt += stopped
 		end
 	end
-end
-
-local function onPastryRetry(orderId: number, player: Player?)
-	if not player then
-		return
-	end
-	local session = sessions[player]
-	local data = DataService.get(player)
-	local order = session and session.order
-	if not session or not data or not order or order.orderId ~= orderId or order.pastry == "" or order.pastryQuality ~= -1 then
-		return
-	end
-	local cost = Catalog.retryCost(order.pastry)
-	local ok = data.Money >= cost
-	if ok then
-		data.Money -= cost
-		session.earned = math.max(0, session.earned - cost)
-	end
-	Net.PastryRetryResult.sendTo({ orderId = orderId, ok = ok }, player)
-	sendState(player)
 end
 
 -- Resgata o próximo marco de conquista (Recipes.Milestones) de uma bebida ou de um doce
@@ -797,10 +814,12 @@ function CafeService.forceEndDay(player: Player): (boolean, string)
 					assignedAt = os.clock(),
 					kind = entry.kind,
 					pastryQuality = 0,
+					pastryBaked = "",
 				}
 			end
 			if order.pastryQuality == -1 then
 				order.pastryQuality = Catalog.PastryQuality.Ok
+				order.pastryBaked = order.pastry
 			end
 			grant(session, data, order, 1)
 			session.resolved += 1
@@ -836,7 +855,6 @@ function CafeService.start()
 	end)
 	Net.SubmitDrink.listen(onSubmit)
 	Net.PastryDone.listen(onPastryDone)
-	Net.PastryRetry.listen(onPastryRetry)
 	Net.Pause.listen(onPause)
 	Net.Buy.listen(onBuy)
 	Net.SetMenu.listen(onSetMenu)

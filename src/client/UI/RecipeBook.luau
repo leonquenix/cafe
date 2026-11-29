@@ -73,7 +73,7 @@ local MILESTONES = #Recipes.Milestones
 local GOLD = Color3.fromRGB(214, 160, 40)
 
 -- Selo "MESTRE DO ..." (artigo certo para os doces no plural e os femininos)
-local FEMININE = { ["Esfirra"] = true, ["Empada"] = true, ["Torta de morango"] = true }
+local FEMININE = { ["Esfirra"] = true, ["Empada"] = true, ["Torta de morango"] = true, ["Gemada"] = true }
 -- string.upper não mexe nas letras acentuadas (UTF-8): "Pão" virava "PãO"
 local ACCENTS = {
 	["á"] = "Á",
@@ -154,6 +154,11 @@ local function recipeCard(scope: any, order: number, kind: Achievements.Kind, id
 	local details = if drink
 		then Recipes.describe(id) .. ` · {Recipes.mixText(id)}  ·  ${drink.Price}`
 		else `Quitute do forno  ·  ${(pastry :: Catalog.Pastry).Price}`
+	-- bebida da estação: só é pedida com o tema da fachada em uso
+	local season = drink and drink.Theme and Catalog.Themes[drink.Theme]
+	if season then
+		details ..= `  ·  Só no tema {season.Name}`
+	end
 
 	local sealScale = scope:New("UIScale")({ Scale = 1 })
 	local card: Frame

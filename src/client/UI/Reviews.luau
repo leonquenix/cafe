@@ -61,6 +61,11 @@ local WRONG = {
 	"O barista é criativo. Criativo demais para um {drink}.",
 }
 
+local WRONG_PASTRY = {
+	"Pedi um quitute e veio outro. Comi, mas meu coração queria o meu.",
+	"O {drink} tava ótimo. O quitute? Nem era o que eu pedi.",
+}
+
 local TEXTS: { [number]: { string } } = {
 	[5] = {
 		"Meu {drink} chegou antes de eu terminar de pedir. Magia?",
@@ -111,7 +116,7 @@ function Reviews.generate(orders: { DeliveredOrder }, count: number): { Review }
 		if o.wrong then
 			if not wrongDone and #result < count then
 				wrongDone = true
-				table.insert(result, { Name = table.remove(names, rng:NextInteger(1, #names)) :: string, Text = pick(if o.problem == "Unmixed" then UNMIXED elseif o.problem == "Stirred" then STIRRED else WRONG, o.drink), Stars = 1 })
+				table.insert(result, { Name = table.remove(names, rng:NextInteger(1, #names)) :: string, Text = pick(if o.problem == "Unmixed" then UNMIXED elseif o.problem == "Stirred" then STIRRED elseif o.problem == "WrongPastry" then WRONG_PASTRY else WRONG, o.drink), Stars = 1 })
 			end
 		elseif o.kind == Characters.Kind.Critic and #result < count then
 			local stars = Reviews.stars(o.tier)

@@ -45,17 +45,7 @@ return ByteNet.defineNamespace("Cafe", function()
 			value = ByteNet.struct({
 				orderId = ByteNet.uint16,
 				quality = ByteNet.uint8,
-			}),
-		}),
-		-- cliente -> servidor: pagar para assar o doce de novo (orderId)
-		PastryRetry = ByteNet.definePacket({
-			value = ByteNet.uint16,
-		}),
-		-- servidor -> cliente: resposta do PastryRetry
-		PastryRetryResult = ByteNet.definePacket({
-			value = ByteNet.struct({
-				orderId = ByteNet.uint16,
-				ok = ByteNet.bool,
+				pastry = ByteNet.string, -- quitute que o jogador escolheu e assou ("" = fechou no X)
 			}),
 		}),
 		-- servidor -> cliente: resultado da entrega
@@ -63,7 +53,7 @@ return ByteNet.defineNamespace("Cafe", function()
 			value = ByteNet.struct({
 				orderId = ByteNet.uint16,
 				success = ByteNet.bool, -- false = servido errado (o cliente leva, mas não paga)
-				problem = ByteNet.string, -- o que estava errado (ver Recipes.orderProblem); com success: "NoPastry" | "RawPastry" | "BurntPastry"
+				problem = ByteNet.string, -- o que estava errado (ver Recipes.orderProblem); com success: "NoPastry" | "RawPastry" | "BurntPastry"; sem success também "WrongPastry"
 				earned = ByteNet.uint16,
 				tip = ByteNet.uint16,
 				tier = ByteNet.uint8,

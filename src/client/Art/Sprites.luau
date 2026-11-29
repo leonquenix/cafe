@@ -302,6 +302,191 @@ Sprites.Cinnamon = {
 	},
 } :: Sprite
 
+-- bandeja de especiarias (Recipes.TrayOrder) e o botão que abre a bandeja
+Sprites.Vanilla = {
+	Rows = {
+		"......oooo......",
+		".....oKKKKo.....",
+		"......oooo......",
+		"......oGGo......",
+		"......oGGo......",
+		".....oGGGGo.....",
+		"....oVVVVVVo....",
+		"...oVVPVVPVVo...",
+		"...oVVPVVPVvo...",
+		"...oLLLLLLLLo...",
+		"...oLFFLLLLLo...",
+		"...oLFYLLLLLo...",
+		"...oLLLLLLLLo...",
+		"...oVVPVVPVvo...",
+		"...ovvvvvvvvo...",
+		"....oooooooo....",
+	},
+	Palette = {
+		o = OUTLINE,
+		K = rgb(176, 128, 84),
+		G = rgb(214, 232, 236),
+		V = rgb(244, 222, 170),
+		v = rgb(212, 184, 128),
+		P = rgb(92, 56, 34),
+		L = rgb(250, 238, 214),
+		F = rgb(250, 214, 96),
+		Y = rgb(130, 170, 80),
+	},
+} :: Sprite
+
+Sprites.Honey = {
+	Rows = {
+		"................",
+		"...oooooooooo...",
+		"..oRWRWRWRWRWo..",
+		"..oWRWRWRWRWRo..",
+		"...oooooooooo...",
+		"....oHHHHHHo....",
+		"...oHHhHHHHHo...",
+		"..oHHhHHHHHHHo..",
+		"..oHhHLLLLHHHo..",
+		"..oHhLLBBLLHHo..",
+		"..oHhLLLLLLHHo..",
+		"..oHhHLLLLHHao..",
+		"..oHHHHHHHHHao..",
+		"...oaaaaaaaao...",
+		"....oooooooo....",
+		"................",
+	},
+	Palette = {
+		o = OUTLINE,
+		R = rgb(214, 80, 76),
+		W = rgb(250, 238, 214),
+		H = rgb(240, 170, 40),
+		h = rgb(255, 216, 110),
+		a = rgb(196, 120, 24),
+		L = rgb(250, 238, 214),
+		B = rgb(90, 60, 30),
+	},
+} :: Sprite
+
+Sprites.Hazelnut = {
+	Rows = {
+		"................",
+		".......oo.......",
+		"......oNNo......",
+		".....oNHNNo.....",
+		"....oNHNNNNo....",
+		"...oNHNNNNNNo...",
+		"...oNHNNNNNno...",
+		"..oNHNNNNNNNno..",
+		"..oNNNNNNNNNno..",
+		"..oNNNNNNNNnno..",
+		"..oCcCcCcCcCco..",
+		"..oCCCCCCCCCCo..",
+		"...oCcCcCcCco...",
+		"....oCCCCCCo....",
+		".....oooooo.....",
+		"................",
+	},
+	Palette = {
+		o = OUTLINE,
+		N = rgb(168, 104, 56),
+		H = rgb(214, 154, 98),
+		n = rgb(126, 72, 36),
+		C = rgb(232, 206, 160),
+		c = rgb(204, 172, 120),
+	},
+} :: Sprite
+
+Sprites.PumpkinSyrup = {
+	Rows = {
+		".......oo.......",
+		"....ooooo.......",
+		".......oo.......",
+		"......oPPo......",
+		"......oPPo......",
+		".....oooooo.....",
+		"......oAAo......",
+		".....oAAAAo.....",
+		"....oAHAAAao....",
+		"...oAHAAAAAao...",
+		"...oLLLgLLLLo...",
+		"...oLKKKKKLLo...",
+		"...oLKkKkKLLo...",
+		"...oAHAAAAAao...",
+		"...oaaaaaaaao...",
+		"....oooooooo....",
+	},
+	Palette = {
+		o = OUTLINE,
+		P = rgb(70, 60, 60),
+		A = rgb(234, 128, 40),
+		a = rgb(186, 86, 24),
+		H = rgb(255, 190, 110),
+		L = rgb(250, 238, 214),
+		g = rgb(96, 140, 60),
+		K = rgb(240, 132, 34),
+		k = rgb(190, 90, 22),
+	},
+} :: Sprite
+
+Sprites.EggYolk = {
+	Rows = {
+		"................",
+		"......oooo......",
+		".....oYYYYo.....",
+		"....oYyyYYYo....",
+		"....oYyYYYYo....",
+		"....oYYYYYdo....",
+		".....oYYddo.....",
+		"..oo..oooo..oo..",
+		"..oWo.oWWo.oWo..",
+		"..oWWooWWooWWo..",
+		"..oWWWWWWWWWWo..",
+		"..oWWWWWWWWWso..",
+		"...oWWWWWWWso...",
+		"....oWWWWWso....",
+		".....oooooo.....",
+		"................",
+	},
+	Palette = {
+		o = OUTLINE,
+		Y = rgb(250, 190, 40),
+		y = rgb(255, 232, 140),
+		d = rgb(222, 150, 24),
+		W = rgb(252, 244, 226),
+		s = rgb(220, 200, 170),
+	},
+} :: Sprite
+
+Sprites.SpiceTray = {
+	Rows = {
+		"................",
+		"................",
+		"................",
+		"..oo...oo...oo..",
+		".oRRo.oYYo.oGGo.",
+		".oooo.oooo.oooo.",
+		".oJJo.oJJo.oJJo.",
+		".oJjo.oJjo.oJjo.",
+		".oJjo.oJjo.oJjo.",
+		".oooo.oooo.oooo.",
+		"oooooooooooooooo",
+		"oTTTTTTTTTTTTTTo",
+		"oTttttttttttttTo",
+		".oTTTTTTTTTTTTo.",
+		"..oooooooooooo..",
+		"................",
+	},
+	Palette = {
+		o = OUTLINE,
+		R = rgb(214, 80, 76),
+		Y = rgb(240, 176, 48),
+		G = rgb(128, 170, 78),
+		J = rgb(244, 226, 190),
+		j = rgb(206, 174, 124),
+		T = rgb(196, 140, 86),
+		t = rgb(150, 100, 60),
+	},
+} :: Sprite
+
 Sprites.Coin = {
 	Rows = {
 		"..oooooo..",
@@ -1195,6 +1380,67 @@ Sprites.ChristmasGarland = {
 	Palette = { o = OUTLINE, G = rgb(84, 150, 92), R = rgb(220, 74, 74), r = rgb(250, 160, 150), Y = rgb(240, 196, 90), y = rgb(255, 240, 170) },
 } :: Sprite
 
+Sprites.ChristmasCandles = {
+	Rows = {
+		"...F............",
+		"..fFf...........",
+		"...k....F.......",
+		".ooooo.fFf......",
+		".owWwo..k....F..",
+		".oWWwoooooo.fFf.",
+		".oWWwoowWwo..k..",
+		".oWWwooWWwoooooo",
+		".oWWwooWWwoowWwo",
+		".oWWwooWWwooWWwo",
+		".oWWwooWWwooWWwo",
+		".oWWwooWWwooWWwo",
+		"GgGWPpPWgGoPpPwG",
+		"gGBGgPpGBgRGPpGg",
+		".GgB.g.GgBG.gG..",
+	},
+	Palette = {
+		o = OUTLINE,
+		W = rgb(252, 244, 226),
+		w = rgb(232, 218, 196),
+		F = rgb(255, 206, 96),
+		f = rgb(255, 150, 60),
+		k = rgb(60, 44, 36),
+		G = rgb(84, 150, 92),
+		g = rgb(140, 184, 104),
+		B = rgb(250, 250, 240),
+		R = rgb(214, 64, 64),
+		P = rgb(132, 84, 52),
+		p = rgb(176, 126, 82),
+	},
+} :: Sprite
+
+Sprites.ChristmasRug = {
+	Rows = {
+		"a..a......a..a",
+		"aa.a......a.aa",
+		".aaa......aaa.",
+		"...a......a...",
+		"EE.oooooooo.EE",
+		".EoBBBBBBBBoE.",
+		"..oBKBBBBKBo..",
+		"..oBBBBBBBBo..",
+		"..oBTTTTTTBo..",
+		"..oTTTRRTTTo..",
+		"...oTTRRTTo...",
+		"....oTTTTo....",
+		".....oooo.....",
+	},
+	Palette = {
+		o = OUTLINE,
+		a = rgb(232, 206, 156),
+		E = rgb(112, 70, 44),
+		B = rgb(156, 100, 62),
+		T = rgb(226, 186, 136),
+		K = rgb(44, 32, 30),
+		R = rgb(220, 54, 58),
+	},
+} :: Sprite
+
 Sprites.HalloweenPumpkins = {
 	Rows = {
 		".....oo.....",
@@ -1896,6 +2142,294 @@ Sprites.JuninaWindowBalloons = {
 		"oooooooooooo",
 	},
 	Palette = { o = OUTLINE, k = rgb(236, 220, 196), R = rgb(232, 76, 76), Y = rgb(250, 200, 60), B = rgb(80, 150, 230), F = rgb(255, 170, 70) },
+} :: Sprite
+
+-- toalhas e arranjos de mesa das festas: mesinha redonda vista de lado (tampo, barra e pé)
+local TABLE_LEG = rgb(120, 76, 50)
+
+Sprites.LoveTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooAARAAAoo.",
+		"oAAAAAAARAAo",
+		"oARAAAAAAAAo",
+		"oBAAAARAAABo",
+		"oBBAAAAAABBo",
+		"oBBBBBBBBBBo",
+		"oWBWBWBWBWBo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, A = rgb(252, 204, 222), B = rgb(244, 170, 198), W = rgb(255, 246, 248), R = rgb(214, 40, 66), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.LoveCenterpiece = {
+	Rows = {
+		"...oRRRo....",
+		"..oRRrRRo...",
+		"..oRrRRRo...",
+		"...oRRRo....",
+		"....oGo.....",
+		"..LLoGo..F..",
+		"....oGoLLf..",
+		"...oooooo.c.",
+		"...oWWWWo.c.",
+		"..oWWWWWWoc.",
+		"..oWwWWWWWWW",
+		"...oooooo...",
+	},
+	Palette = { o = OUTLINE, R = rgb(226, 54, 78), r = rgb(150, 16, 36), G = rgb(70, 140, 80), L = rgb(110, 180, 96), W = rgb(250, 248, 244), w = rgb(220, 216, 214), c = rgb(252, 244, 226), F = rgb(255, 214, 96), f = rgb(255, 150, 60) },
+} :: Sprite
+
+Sprites.JuninaTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooRWRWRWoo.",
+		"oWRWRWRWRWRo",
+		"oRMRMRMRMRMo",
+		"oWRWRWRWRWRo",
+		"oRMRMRMRMRMo",
+		"oMRMRMRMRMRo",
+		"oRWRWRWRWRWo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, R = rgb(210, 46, 54), M = rgb(238, 140, 140), W = rgb(255, 250, 238), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.JuninaCenterpiece = {
+	Rows = {
+		"..Y.Y.Y.....",
+		".YYYYYYY....",
+		"YYYbbbYYY...",
+		".YYbdbYY....",
+		"YYYbbbYYY...",
+		".YYYYYYY....",
+		"..Y.G.Y.....",
+		"..LLG.......",
+		"...oGo...F..",
+		"..oBBBo.FfF.",
+		"..oBvBo.KfK.",
+		"..ooooo.KKK.",
+	},
+	Palette = { o = OUTLINE, Y = rgb(252, 204, 52), b = rgb(122, 76, 40), d = rgb(84, 50, 30), B = rgb(70, 124, 214), v = rgb(46, 92, 176), G = rgb(84, 150, 70), L = rgb(110, 180, 90), F = rgb(255, 196, 70), f = rgb(255, 120, 40), K = rgb(120, 76, 46) },
+} :: Sprite
+
+Sprites.PatrickTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooGGYGGGoo.",
+		"oGGGGGGGYGGo",
+		"oGYGGGGGGGGo",
+		"oDGGGGYGGGDo",
+		"oDDGGGGGGDDo",
+		"oDDDDDDDDDDo",
+		"oYDYDYDYDYDo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, G = rgb(80, 172, 100), D = rgb(50, 128, 72), Y = rgb(250, 206, 72), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.PatrickCenterpiece = {
+	Rows = {
+		"....ooo.....",
+		"...oGGGo....",
+		".oooGLGooo..",
+		"oGGGoGoGGGo.",
+		"oGLGGgGGLGo.",
+		".oGGGgGGGo..",
+		"..ooo.ooo...",
+		".....g......",
+		"...ooooo....",
+		"...oKYKo....",
+		"..oKKKKKo...",
+		"...ooooo....",
+	},
+	Palette = { o = OUTLINE, G = rgb(96, 176, 92), L = rgb(156, 214, 124), g = rgb(56, 128, 70), K = rgb(44, 42, 50), Y = rgb(250, 206, 72) },
+} :: Sprite
+
+Sprites.HalloweenTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooOOOOOOoo.",
+		"oOOPPPPPPOOo",
+		"oOPPPPPPPPOo",
+		"oOOPPPPPPOOo",
+		"oPOOOOOOOOPo",
+		"oPPPPPPPPPPo",
+		"oOOOOOOOOOOo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, O = rgb(246, 140, 50), P = rgb(122, 72, 176), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.HalloweenCenterpiece = {
+	Rows = {
+		"...s..s.....",
+		"..sSs.Ss....",
+		"...sSsS.s...",
+		"....sSs.....",
+		".oooooooooo.",
+		"oKgGGgGGgGKo",
+		".oKKKKKKKKo.",
+		"oKKKKKKKKKKo",
+		"oKKKKKKKkKKo",
+		".oKKKKKKKKo.",
+		"..oooooooo..",
+		"..oK....Ko..",
+	},
+	Palette = { o = OUTLINE, K = rgb(64, 62, 72), k = rgb(96, 94, 106), G = rgb(120, 230, 90), g = rgb(190, 255, 150), s = rgb(170, 230, 150), S = rgb(120, 200, 110) },
+} :: Sprite
+
+Sprites.ChristmasTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooGGGGGGoo.",
+		"oGGRRRRRRGGo",
+		"oGRRRRRRRRGo",
+		"oGGRRRRRRGGo",
+		"oRGGGGGGGGRo",
+		"oRRRRRRRRRRo",
+		"oGGGGGGGGGGo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, G = rgb(84, 150, 92), R = rgb(204, 52, 58), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.ChristmasCenterpiece = {
+	Rows = {
+		".....Y......",
+		"....YyY.....",
+		".....Y......",
+		"....oGo.....",
+		"...oGRGo....",
+		"...oGGGo....",
+		"..oGLLYGo...",
+		"..oGGGGGo...",
+		".oGBGGGRGo..",
+		".ooooKoooo..",
+		"...oRRRo....",
+		"...ooooo....",
+	},
+	Palette = { o = OUTLINE, G = rgb(84, 150, 92), L = rgb(140, 184, 104), R = rgb(220, 60, 60), B = rgb(110, 160, 230), Y = rgb(250, 206, 72), y = rgb(255, 248, 200), K = rgb(120, 80, 50) },
+} :: Sprite
+
+Sprites.EasterTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooBGYLPBoo.",
+		"oPBGYLPBGYLo",
+		"oPBGYLPBGYLo",
+		"oPBGYLPBGYLo",
+		"oPBGYLPBGYLo",
+		"oPBGYLPBGYLo",
+		"oPBGYLPBGYLo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, P = rgb(244, 160, 196), B = rgb(140, 186, 240), G = rgb(150, 214, 166), Y = rgb(250, 220, 110), L = rgb(190, 160, 240), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.EasterCenterpiece = {
+	Rows = {
+		"....oWo.....",
+		"...oWwWo....",
+		"..oPPoPPo...",
+		"..oPpPpPo...",
+		"...oPoPo....",
+		"..oWWWWWo...",
+		".oWWWWwWWo..",
+		".oWhWWwWWo..",
+		".oWhWWwWWo..",
+		".oWWWWWWWo..",
+		"..oWWWWWo...",
+		"...ooooo....",
+	},
+	Palette = { o = OUTLINE, W = rgb(252, 252, 250), w = rgb(220, 222, 230), h = rgb(255, 255, 255), P = rgb(248, 172, 202), p = rgb(222, 120, 160) },
+} :: Sprite
+
+Sprites.CarnivalTablecloth = {
+	Rows = {
+		"...oooooo...",
+		".ooPPYPPPoo.",
+		"oPPbPPPPYPPo",
+		"oPYPPgPPPPPo",
+		"oDPPPPYPPrDo",
+		"oDDPPPPPPDDo",
+		"oDDDDDDDDDDo",
+		"orYbgrYbgrYo",
+		".oooooooooo.",
+		".....kk.....",
+		".....kk.....",
+		"...kkkkkk...",
+	},
+	Palette = { o = OUTLINE, P = rgb(244, 140, 190), D = rgb(222, 110, 166), Y = rgb(255, 214, 60), b = rgb(80, 190, 232), g = rgb(120, 210, 110), r = rgb(240, 92, 120), k = TABLE_LEG },
+} :: Sprite
+
+Sprites.CarnivalCenterpiece = {
+	Rows = {
+		"....ooo.....",
+		".oo.oBo.oo..",
+		"oBGooGooGBo.",
+		".ooYYkYYoo..",
+		"..oYkYkYo...",
+		"...kYkYk....",
+		"....kkk.....",
+		"....oko.....",
+		"...oTTTo....",
+		"..oTYYYTo...",
+		"..oTTTTTo...",
+		"...ooooo....",
+	},
+	Palette = { o = OUTLINE, B = rgb(40, 110, 200), G = rgb(60, 150, 100), Y = rgb(70, 150, 96), k = rgb(196, 176, 120), T = rgb(36, 128, 140) },
+} :: Sprite
+
+Sprites.HalloweenCatHorns = {
+	Rows = {
+		"..o......o..",
+		".oRo....oRo.",
+		".oRo....oRo.",
+		"..oRo..oRo..",
+		".oooooooooo.",
+		".oGGGGGGGGo.",
+		".oGeGGGGeGo.",
+		".oGGGpGGGGo.",
+		"..oGGGGGGo..",
+		"...oooooo...",
+	},
+	Palette = { o = OUTLINE, R = rgb(220, 40, 48), G = rgb(160, 160, 172), e = rgb(40, 30, 30), p = rgb(240, 140, 150) },
+} :: Sprite
+
+Sprites.EasterCatEars = {
+	Rows = {
+		"...oo..oo...",
+		"..oWWooWWo..",
+		"..oWPooPWo..",
+		"..oWPooPWo..",
+		"..oWPooPWo..",
+		".oooooooooo.",
+		".oGGGGGGGGo.",
+		".oGeGGGGeGo.",
+		".oGGGpGGGGo.",
+		"..oGGGGGGo..",
+		"...oooooo...",
+	},
+	Palette = { o = OUTLINE, W = rgb(252, 250, 248), P = rgb(246, 176, 196), G = rgb(160, 160, 172), e = rgb(40, 30, 30), p = rgb(240, 140, 150) },
 } :: Sprite
 
 return Sprites
