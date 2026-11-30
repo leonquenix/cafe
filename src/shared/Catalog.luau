@@ -32,6 +32,7 @@ export type Decor = {
 	Group: string?, -- grupo na aba Decoração (Catalog.DecorGroups); nil = "Cafe"
 	Requires: string?, -- só pode comprar depois desta outra decoração (ex.: gorro precisa do gato)
 	Slot: string?, -- vaga exclusiva (Catalog.DecorSlots): ligar uma desliga as outras da mesma vaga
+	Weekly: boolean?, -- prêmio exclusivo das metas semanais (shared/WeeklyGoals): não se compra na loja
 }
 
 local Catalog = {}
@@ -172,6 +173,9 @@ Catalog.DecorOrder = {
 	"JuninaWindowBalloons",
 	"JuninaTablecloth",
 	"JuninaCenterpiece",
+	"WeeklyStarLights",
+	"WeeklyTrophy",
+	"WeeklyCatCrown",
 }
 Catalog.Decor = {
 	Rug = { Id = "Rug", Name = "Tapete de Lã", Description = "Quentinho pros pés.", Icon = "Rug", Cost = 80, Cozy = 1, Level = 3, Slot = "Rug" },
@@ -809,13 +813,51 @@ Catalog.Decor = {
 		Group = "Junina",
 		Slot = "TableCenter",
 	},
+	-- Prêmios das metas semanais (shared/WeeklyGoals): de graça, só se ganha completando as metas da semana.
+	-- Sem aconchego (Cozy 0) pra não mexer nos pagamentos.
+	WeeklyStarLights = {
+		Id = "WeeklyStarLights",
+		Name = "Varal de Estrelinhas",
+		Description = "Estrelinhas douradas piscando devagar no teto.",
+		Icon = "WeeklyStarLights",
+		Cost = 0,
+		Cozy = 0,
+		Level = 1,
+		Group = "Weekly",
+		Weekly = true,
+	},
+	WeeklyTrophy = {
+		Id = "WeeklyTrophy",
+		Name = "Troféu de Barista",
+		Description = "Uma tacinha dourada em cima da estante de livros.",
+		Icon = "WeeklyTrophy",
+		Cost = 0,
+		Cozy = 0,
+		Level = 1,
+		Group = "Weekly",
+		Weekly = true,
+	},
+	WeeklyCatCrown = {
+		Id = "WeeklyCatCrown",
+		Name = "Coroinha Dourada",
+		Description = "Uma coroinha de rei pro gatinho.",
+		Icon = "WeeklyCatCrown",
+		Cost = 0,
+		Cozy = 0,
+		Level = 1,
+		Group = "Weekly",
+		Weekly = true,
+		Requires = "Cat",
+		Slot = "CatHat",
+	},
 } :: { [string]: Decor }
 
 -- Grupos da aba Decoração (um título por grupo, nesta ordem). Icon = sprite do título.
 export type DecorGroup = { Id: string, Name: string, Icon: string }
-Catalog.DecorGroupOrder = { "Cafe", "Easter", "Halloween", "Christmas", "Love", "Patrick", "Carnival", "Junina" }
+Catalog.DecorGroupOrder = { "Cafe", "Weekly", "Easter", "Halloween", "Christmas", "Love", "Patrick", "Carnival", "Junina" }
 Catalog.DecorGroups = {
 	Cafe = { Id = "Cafe", Name = "Café", Icon = "Heart" },
+	Weekly = { Id = "Weekly", Name = "Metas da Semana", Icon = "WeeklyGoals" },
 	Easter = { Id = "Easter", Name = "Páscoa", Icon = "ThemeEaster" },
 	Halloween = { Id = "Halloween", Name = "Halloween", Icon = "ThemeHalloween" },
 	Christmas = { Id = "Christmas", Name = "Natal", Icon = "ThemeChristmas" },
@@ -836,7 +878,8 @@ Catalog.DecorSlots = {
 
 -- Pelagens do gatinho da vitrine (escolhida no pop-up de compra; o visual fica em client/Decor).
 -- Level = nível do jogador pra escolher; quem já usa uma pelagem bloqueada continua com ela.
-Catalog.CatColorOrder = { "Gray", "Orange", "Black", "White", "Calico", "Tuxedo" }
+-- Weekly = prêmio exclusivo das metas semanais (perfil WeeklyRewards): só aparece no pop-up depois de ganhar.
+Catalog.CatColorOrder = { "Gray", "Orange", "Black", "White", "Calico", "Tuxedo", "Siamese", "Cinnamon", "Lavender" }
 Catalog.CatColors = {
 	Gray = { Id = "Gray", Name = "CINZA", Level = 1 },
 	Orange = { Id = "Orange", Name = "LARANJA", Level = 1 },
@@ -844,7 +887,10 @@ Catalog.CatColors = {
 	White = { Id = "White", Name = "BRANCO", Level = 17 },
 	Calico = { Id = "Calico", Name = "TRICOLOR", Level = 36 },
 	Tuxedo = { Id = "Tuxedo", Name = "FRAJOLINHA", Level = 47 },
-} :: { [string]: { Id: string, Name: string, Level: number } }
+	Siamese = { Id = "Siamese", Name = "SIAMÊS", Level = 1, Weekly = true },
+	Cinnamon = { Id = "Cinnamon", Name = "CANELA", Level = 1, Weekly = true },
+	Lavender = { Id = "Lavender", Name = "LAVANDA", Level = 1, Weekly = true },
+} :: { [string]: { Id: string, Name: string, Level: number, Weekly: boolean? } }
 Catalog.DefaultCatColor = "Gray"
 
 -- Temas da fachada (só visual, sem aconchego): trocados no pop-up de temas; o visual fica em client/OutsideTheme.

@@ -1,7 +1,7 @@
 --!strict
 -- Tela "Antes de abrir": loja (melhorias, doces, decoração) e cardápio do dia.
--- A aba Decoração vem em blocos por grupo (Café, Páscoa, Halloween, Natal); cada decoração comprada tem uma
--- chavinha de ligar/desligar.
+-- A aba Decoração vem em blocos por grupo (Café, Metas da Semana, Páscoa, Halloween, Natal...); cada decoração
+-- comprada tem uma chavinha de ligar/desligar. O rodapé tem o livro de receitas e o botão das metas da semana.
 -- Compras e cardápio vão pro servidor; a tela reage ao State que volta.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,6 +33,7 @@ PrepScreen.onOpenBook = nil :: (() -> ())?
 PrepScreen.onWalk = nil :: (() -> ())?
 PrepScreen.onThemes = nil :: (() -> ())?
 PrepScreen.onWalls = nil :: (() -> ())?
+PrepScreen.onOpenWeekly = nil :: (() -> ())?
 
 -- fecha a tela atual sem abrir o café (usado pela animação de decoração nova)
 local closeCurrent: ((onClosed: () -> ()) -> ())? = nil
@@ -370,6 +371,28 @@ local function decorCard(scope: any, order: number, d: Catalog.Decor): Frame
 	return card
 end
 
+-- Prêmio das metas semanais: não se compra; o botão abre o painel das metas (depois de ganhar, liga/desliga)
+local function weeklyDecorCard(scope: any, order: number, d: Catalog.Decor): Frame
+	local owned = scope:Computed(function(use)
+		return use(State.Owned)[d.Id] == true
+	end)
+	local needs = d.Requires and Catalog.Decor[d.Requires]
+	local desc = if needs then `{d.Description} Precisa do {needs.Name}.` else d.Description
+	local text = scope:Computed(function(use)
+		return if use(owned) then "Ganhou!" else "Ver metas"
+	end)
+	local enabled = scope:Computed(function(use)
+		return not use(owned)
+	end)
+	local card = shopCard(scope, order, d.Icon, d.Name, `{desc} Prêmio das metas semanais.`, nil, text, enabled, function()
+		if PrepScreen.onOpenWeekly then
+			PrepScreen.onOpenWeekly()
+		end
+	end)
+	decorToggle(scope, d.Id).Parent = card
+	return card
+end
+
 -- Gatinho: o botão abre o pop-up de cores (comprar já escolhendo a pelagem; depois, trocar de graça)
 local function catCard(scope: any, order: number, d: Catalog.Decor): Frame
 	local owned = scope:Computed(function(use)
@@ -492,6 +515,12 @@ local function decorSections(scope: any, cellHeight: number): { Frame }
 		local cards
 		if groupId == "Cafe" then
 			cards = cafeCards(scope, items)
+		elseif groupId == "Weekly" then
+			-- na ordem do catálogo (todas de graça)
+			cards = {}
+			for i, d in items do
+				table.insert(cards, weeklyDecorCard(scope, i, d))
+			end
 		else
 			table.sort(items, function(a, b)
 				if a.Cost ~= b.Cost then
@@ -536,7 +565,7 @@ local function decorSections(scope: any, cellHeight: number): { Frame }
 								TextXAlignment = Enum.TextXAlignment.Left,
 							}),
 							if groupId ~= "Cafe"
-								then label(scope, "Cada enfeite liga e desliga quando você quiser", {
+								then label(scope, if groupId == "Weekly" then "Só se ganha completando as metas da semana" else "Cada enfeite liga e desliga quando você quiser", {
 									AnchorPoint = Vector2.new(1, 0),
 									Position = UDim2.new(1, 0, 0, 8),
 									Size = UDim2.new(0.5, 0, 1, -14),
@@ -780,7 +809,7 @@ function PrepScreen.show(onOpen: () -> (), initialTab: string?)
 		Name = "Open",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.fromScale(1, 0.5),
-		Size = UDim2.fromScale(0.3, 0.9),
+		Size = UDim2.fromScale(0.225, 0.9),
 		BackgroundColor3 = Theme.SageDark,
 		Font = Theme.Font,
 		TextScaled = true,
@@ -942,7 +971,7 @@ function PrepScreen.show(onOpen: () -> (), initialTab: string?)
 								Name = "Book",
 								[Fusion.Attribute("ClickSound")] = "BookOpen",
 								Position = UDim2.fromScale(0.58, 0),
-								Size = UDim2.fromScale(0.1, 0.9),
+								Size = UDim2.fromScale(0.085, 0.9),
 								BackgroundColor3 = Theme.Paper,
 								Text = "",
 								[Children] = {
@@ -955,6 +984,41 @@ function PrepScreen.show(onOpen: () -> (), initialTab: string?)
 								[OnEvent("Activated")] = function()
 									if PrepScreen.onOpenBook then
 										PrepScreen.onOpenBook()
+									end
+								end,
+							}),
+							-- metas da semana (a bolinha "!" avisa que dá pra resgatar o prêmio)
+							scope:New("TextButton")({
+								Name = "Weekly",
+								Position = UDim2.fromScale(0.675, 0),
+								Size = UDim2.fromScale(0.085, 0.9),
+								BackgroundColor3 = Theme.Paper,
+								Text = "",
+								[Children] = {
+									scope:New("UICorner")({ CornerRadius = UDim.new(0.3, 0) }),
+									scope:New("UIStroke")({ Thickness = 3, Color = Theme.Ink, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }),
+									icon("WeeklyGoals"),
+									scope:New("Frame")({
+										Name = "Alert",
+										AnchorPoint = Vector2.new(0.5, 0.5),
+										Position = UDim2.fromScale(0.9, 0.1),
+										Size = UDim2.fromScale(0.36, 0.36),
+										SizeConstraint = Enum.SizeConstraint.RelativeYY,
+										BackgroundColor3 = Theme.Rose,
+										ZIndex = 3,
+										Visible = scope:Computed(function(use)
+											return State.weeklyClaimable(use(State.Weekly))
+										end),
+										[Children] = {
+											scope:New("UICorner")({ CornerRadius = UDim.new(0.5, 0) }),
+											scope:New("UIStroke")({ Thickness = 2, Color = Theme.Ink }),
+											label(scope, "!", { Size = UDim2.fromScale(1, 1), TextColor3 = Theme.Paper, ZIndex = 4 }),
+										},
+									}),
+								},
+								[OnEvent("Activated")] = function()
+									if PrepScreen.onOpenWeekly then
+										PrepScreen.onOpenWeekly()
 									end
 								end,
 							}),

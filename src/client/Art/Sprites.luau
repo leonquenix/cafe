@@ -2432,4 +2432,81 @@ Sprites.EasterCatEars = {
 	Palette = { o = OUTLINE, W = rgb(252, 250, 248), P = rgb(246, 176, 196), G = rgb(160, 160, 172), e = rgb(40, 30, 30), p = rgb(240, 140, 150) },
 } :: Sprite
 
+-- Metas da semana (botão e título do grupo na loja): calendário com estrela
+Sprites.WeeklyGoals = {
+	Rows = {
+		"...o....o...",
+		"oooRooooRooo",
+		"oRRRRRRRRRRo",
+		"oRRRRRRRRRRo",
+		"oooooooooooo",
+		"oWWWWYYWWWWo",
+		"oWWWYYYYWWWo",
+		"oWYYYYYYYYWo",
+		"oWWYYYYYYWWo",
+		"oWWYYWWYYWWo",
+		"oWWWWWWWWWWo",
+		"oooooooooooo",
+	},
+	Palette = { o = OUTLINE, R = rgb(232, 132, 128), W = rgb(252, 244, 228), Y = rgb(255, 200, 80) },
+} :: Sprite
+
+Sprites.WeeklyStarLights = {
+	Rows = {
+		"o..........o",
+		".oo......oo.",
+		"...oooooo...",
+		"..s..s...s..",
+		"..Y..s...Y..",
+		".YWY.s..YWY.",
+		"..Y..Y...Y..",
+		"....YWY.....",
+		".....Y......",
+	},
+	Palette = { o = rgb(120, 86, 62), s = rgb(200, 180, 150), Y = rgb(255, 200, 80), W = rgb(255, 244, 200) },
+} :: Sprite
+
+Sprites.WeeklyTrophy = {
+	Rows = {
+		"..oooooooo..",
+		"ooYYWYYYYYoo",
+		"oYoYWYYYYoYo",
+		"oYoYYYYYYoYo",
+		".ooYYYYYYoo.",
+		"...oYYYYo...",
+		"....oYYo....",
+		"....oYYo....",
+		"...oYYYYo...",
+		"..oBBBBBBo..",
+		"..oBBBBBBo..",
+		"..oooooooo..",
+	},
+	Palette = { o = OUTLINE, Y = rgb(250, 206, 72), W = rgb(255, 246, 210), B = rgb(150, 96, 60) },
+} :: Sprite
+
+Sprites.WeeklyCatCrown = {
+	Rows = {
+		".o...oo...o.",
+		"oYo.oYYo.oYo",
+		"oYYoYYYYoYYo",
+		"oYBYYRRYYGYo",
+		"oooooooooooo",
+		".oFFFFFFFFo.",
+		".oFeFFFFeFo.",
+		".oFFFpFFFFo.",
+		"..oFFFFFFo..",
+		"...oooooo...",
+	},
+	Palette = {
+		o = OUTLINE,
+		Y = rgb(250, 206, 72),
+		R = rgb(220, 60, 80),
+		B = rgb(90, 150, 230),
+		G = rgb(110, 200, 130),
+		F = rgb(160, 160, 172),
+		e = rgb(40, 30, 30),
+		p = rgb(240, 140, 150),
+	},
+} :: Sprite
+
 return Sprites

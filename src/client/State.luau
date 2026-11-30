@@ -33,6 +33,16 @@ local State = {
 	WallColor = scope:Value("Cream"), -- cor das paredes de dentro
 	IntroSeen = scope:Value(false), -- já viu a fala da vovó do primeiro dia
 	PastryTutorialDue = scope:Value(false), -- o próximo dia começa com o tutorial do forno (o servidor decide)
+	-- metas da semana (pacote WeeklyState): endsAt = os.clock() em que a semana vira (relógio local)
+	Weekly = scope:Value({
+		week = -1,
+		endsAt = 0,
+		goals = {} :: { { kind: string, item: string, target: number, progress: number } },
+		claimed = false,
+		nextReward = "",
+		stamps = 0,
+	}),
+	WeeklyRewards = scope:Value({} :: { [string]: boolean }), -- prêmios exclusivos das metas já ganhos
 }
 
 function State.apply(s: any)
@@ -103,6 +113,35 @@ function State.apply(s: any)
 	State.IntroSeen:set(s.introSeen)
 	State.PastryTutorialDue:set(s.pastryTutorialDue)
 	State.Loaded:set(true)
+end
+
+function State.applyWeekly(w: any)
+	local rewards = {}
+	for _, id in w.rewards do
+		rewards[id] = true
+	end
+	State.WeeklyRewards:set(rewards)
+	State.Weekly:set({
+		week = w.week,
+		endsAt = os.clock() + w.secondsLeft,
+		goals = w.goals,
+		claimed = w.claimed,
+		nextReward = w.nextReward,
+		stamps = w.stamps,
+	})
+end
+
+-- as 3 metas completas e o prêmio ainda não resgatado
+function State.weeklyClaimable(w: any): boolean
+	if w.claimed or #w.goals == 0 then
+		return false
+	end
+	for _, g in w.goals do
+		if g.progress < g.target then
+			return false
+		end
+	end
+	return true
 end
 
 return State

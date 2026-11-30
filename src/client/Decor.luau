@@ -5,6 +5,7 @@
 -- lá fora, mão de zumbi na janela, gorro no gato, duende espiando, sombrinhas girando, balões juninos.
 -- Cada uma pode ser desligada na loja (Decor.setHidden).
 -- Clicar no gato faz carinho: ele mia e solta um balãozinho de coração. O gato tem várias pelagens (Decor.CatCoats).
+-- Prêmios das metas semanais: varal de estrelinhas, troféu na estante e coroinha do gato.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -98,6 +99,9 @@ Decor.Focus = {
 	CarnivalCenterpiece = { Vector3.new(8.5, 6.8, 1.5), Vector3.new(14, 3.2, -5) },
 	HalloweenCatHorns = { Vector3.new(0.5, 7.2, 5.5), Vector3.new(-2.6, 5.8, 0) },
 	EasterCatEars = { Vector3.new(0.5, 7.2, 5.5), Vector3.new(-2.6, 5.8, 0) },
+	WeeklyStarLights = { Vector3.new(2, 7.5, 7), Vector3.new(0, 11.4, -2) },
+	WeeklyTrophy = { Vector3.new(-9.5, 8.2, -13), Vector3.new(-15.2, 8.7, -21.2) },
+	WeeklyCatCrown = { Vector3.new(0.5, 7.2, 5.5), Vector3.new(-2.6, 5.8, 0) },
 } :: { [string]: { Vector3 } }
 
 local function part(parent: Instance, size: Vector3, cf: CFrame | Vector3, color: Color3, props: { [string]: any }?): BasePart
@@ -259,6 +263,38 @@ Decor.CatCoats = {
 			{ Size = Vector3.new(0.7, 0.2, 0.1), At = Vector3.new(0.85, 0.48, 0.5), Color = CAT_WHITE, Head = true },
 		},
 		Swatch = { { CAT_BLACK }, { CAT_BLACK, CAT_WHITE }, { CAT_BLACK } },
+	},
+	-- pelagens exclusivas das metas semanais (Catalog.CatColors[].Weekly)
+	Siamese = {
+		Fur = rgb(242, 228, 206),
+		Tail = rgb(98, 68, 54),
+		Muzzle = rgb(112, 80, 64),
+		Paws = rgb(98, 68, 54),
+		Eyes = CAT_EYES,
+		Ears = { rgb(98, 68, 54), rgb(98, 68, 54) },
+		Patches = {
+			-- mascarinha escura em volta do focinho
+			{ Size = Vector3.new(0.62, 0.36, 0.1), At = Vector3.new(0.85, 0.64, 0.52), Color = rgb(150, 112, 90), Head = true },
+		},
+		Swatch = { { rgb(98, 68, 54), rgb(242, 228, 206) }, { rgb(242, 228, 206) }, { rgb(98, 68, 54), rgb(242, 228, 206) } },
+	},
+	Cinnamon = {
+		Fur = rgb(188, 114, 72),
+		Stripes = rgb(136, 76, 46),
+		Tail = rgb(136, 76, 46),
+		Muzzle = rgb(246, 226, 200),
+		Paws = rgb(246, 226, 200),
+		Eyes = CAT_EYES,
+		Swatch = { { rgb(188, 114, 72) }, { rgb(136, 76, 46) }, { rgb(188, 114, 72) }, { rgb(136, 76, 46) } },
+	},
+	Lavender = {
+		Fur = rgb(204, 186, 238),
+		Stripes = rgb(168, 146, 218),
+		Tail = rgb(168, 146, 218),
+		Muzzle = CAT_WHITE,
+		Paws = CAT_WHITE,
+		Eyes = CAT_EYES,
+		Swatch = { { rgb(204, 186, 238) }, { rgb(168, 146, 218) }, { rgb(204, 186, 238) }, { rgb(168, 146, 218) } },
 	},
 } :: { [string]: Coat }
 
@@ -3348,6 +3384,109 @@ BUILDERS.EasterCatEars = function(m)
 			table.insert(ps, part(m, Vector3.new(0.12, 0.14, 0.08) * S, root * CFrame.new(0, 0.55 * S, 0), white))
 		end
 	end
+	followCatHead(ps)
+end
+
+------------------------------------------------ prêmios das metas semanais
+
+-- estrelinha de 5 pontas no plano XY do frame (frente = +Z), `s` = largura
+local function star(m: Model, cf: CFrame, s: number, color: Color3, thick: number, props: { [string]: any }?): { BasePart }
+	local ps = { disc(m, cf, 0.42 * s, thick, color, props) }
+	for i = 0, 4 do
+		local a = math.rad(i * 72)
+		table.insert(ps, part(m, Vector3.new(0.17 * s, 0.34 * s, thick), cf * CFrame.Angles(0, 0, a) * CFrame.new(0, 0.3 * s, 0), color, props))
+		table.insert(ps, part(m, Vector3.new(0.08 * s, 0.12 * s, thick), cf * CFrame.Angles(0, 0, a) * CFrame.new(0, 0.5 * s, 0), color, props))
+	end
+	return ps
+end
+
+local STAR_GOLD, STAR_PALE = rgb(255, 214, 96), rgb(255, 244, 200)
+
+-- Varal de estrelinhas: um cordão de parede a parede perto do balcão (z = -1.8), com estrelas douradas penduradas
+-- em fios de tamanhos diferentes; cada uma brilha devagar no seu ritmo
+BUILDERS.WeeklyStarLights = function(m)
+	local spans = rope(m, { Layout.Room.MinX + 0.2, -9, 0, 9, Layout.Room.MaxX - 0.2 }, 12.6, -1.8, 0.55, rgb(120, 86, 62))
+	local stars: { { parts: { BasePart }, phase: number } } = {}
+	local drops = { 0.55, 0.95, 0.7 }
+	for si, at in spans do
+		for k, u in { 0.2, 0.5, 0.8 } do
+			local top = at(u)
+			local drop = drops[(si + k) % #drops + 1]
+			local center = top - Vector3.new(0, drop + 0.3, 0)
+			beam(m, top, center + Vector3.new(0, 0.28, 0), 0.03, rgb(200, 180, 150))
+			local s = if k == 2 then 0.75 else 0.6
+			table.insert(stars, { parts = star(m, faceCamera(center), s, STAR_GOLD, 0.1, NEON), phase = si * 1.7 + k * 2.3 })
+		end
+	end
+	addSlowAnimator(10, function(t)
+		for _, st in stars do
+			local glow = (math.sin(t * 1.3 + st.phase) + 1) / 2
+			local color = STAR_GOLD:Lerp(STAR_PALE, glow * 0.8)
+			for _, p in st.parts do
+				p.Color = color
+			end
+		end
+	end)
+	passThrough(m)
+end
+
+-- Troféu de barista: tacinha dourada em cima da estante de livros (Scenery, canto do fundo à esquerda), virada pra
+-- câmera, com uma estrelinha na frente e um brilho que passa de vez em quando
+local SHELF_TOP = Vector3.new(-15.2, 8.15, Layout.Room.MinZ + 0.8)
+BUILDERS.WeeklyTrophy = function(m)
+	local base = faceCamera(SHELF_TOP)
+	local function at(x: number, y: number, z: number): CFrame
+		return base * CFrame.new(x, y, z)
+	end
+	part(m, Vector3.new(0.9, 0.28, 0.6), at(0, 0.14, 0), rgb(110, 70, 46)) -- pedestal de madeira
+	part(m, Vector3.new(0.5, 0.06, 0.04), at(0, 0.14, 0.31), GOLD) -- plaquinha
+	part(m, Vector3.new(0.12, 0.6, 0.6), at(0, 0.34, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD_DARK, CYL) -- pé
+	part(m, Vector3.new(0.42, 0.14, 0.14), at(0, 0.6, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD, CYL) -- haste
+	part(m, Vector3.new(0.12, 0.34, 0.34), at(0, 0.78, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD_DARK, CYL)
+	part(m, Vector3.new(0.62, 0.78, 0.78), at(0, 1.15, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD, CYL) -- taça
+	part(m, Vector3.new(0.08, 0.84, 0.84), at(0, 1.46, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD_DARK, CYL) -- borda
+	for _, sx in { -1, 1 } do
+		-- alças
+		part(m, Vector3.new(0.1, 0.4, 0.1), at(sx * 0.5, 1.18, 0), GOLD)
+		part(m, Vector3.new(0.16, 0.08, 0.1), at(sx * 0.44, 1.36, 0), GOLD)
+		part(m, Vector3.new(0.16, 0.08, 0.1), at(sx * 0.44, 1.0, 0), GOLD)
+	end
+	star(m, at(0, 1.15, 0.4), 0.36, rgb(250, 250, 240), 0.05)
+	-- brilho: uma faixinha clara que acende e apaga na taça
+	local shine = part(m, Vector3.new(0.07, 0.42, 0.03), at(-0.2, 1.17, 0.4) * CFrame.Angles(0, 0, math.rad(-12)), rgb(255, 255, 240), NEON)
+	shine.Transparency = 1
+	addSlowAnimator(15, function(t)
+		local k = t % 4
+		shine.Transparency = if k < 0.6 then 0.2 + k else 1
+	end)
+	passThrough(m)
+end
+
+-- Coroinha dourada: coroa pequena entre as orelhas do gato, com pedrinhas na frente (inclinadinha)
+BUILDERS.WeeklyCatCrown = function(m)
+	local S = CAT_S
+	local head = CAT_TOP * CFrame.Angles(0, 0, math.rad(-8))
+	local function at(x: number, y: number, z: number): CFrame
+		return head * CFrame.new(x * S, y * S, z * S)
+	end
+	local ps = {
+		part(m, Vector3.new(0.48, 0.05, 0.44) * S, at(0, 0.4, 0), GOLD_DARK), -- aro de baixo
+		part(m, Vector3.new(0.46, 0.14, 0.42) * S, at(0, 0.48, 0), GOLD), -- faixa
+	}
+	-- pontas: frente, trás e laterais
+	for _, z in { -0.19, 0.19 } do
+		for _, x in { -0.17, 0, 0.17 } do
+			table.insert(ps, part(m, Vector3.new(0.1, 0.1, 0.05) * S, at(x, 0.6, z) * CFrame.Angles(0, 0, math.rad(45)), GOLD))
+		end
+	end
+	for _, x in { -0.21, 0.21 } do
+		table.insert(ps, part(m, Vector3.new(0.05, 0.1, 0.1) * S, at(x, 0.6, 0) * CFrame.Angles(math.rad(45), 0, 0), GOLD))
+	end
+	-- pedrinhas na frente da faixa e bolinha no topo das pontas da frente
+	table.insert(ps, part(m, Vector3.new(0.09, 0.09, 0.09) * S, at(0, 0.48, 0.21), rgb(220, 60, 80), BALL))
+	table.insert(ps, part(m, Vector3.new(0.07, 0.07, 0.07) * S, at(-0.14, 0.48, 0.21), rgb(90, 150, 230), BALL))
+	table.insert(ps, part(m, Vector3.new(0.07, 0.07, 0.07) * S, at(0.14, 0.48, 0.21), rgb(110, 200, 130), BALL))
+	table.insert(ps, part(m, Vector3.new(0.06, 0.06, 0.06) * S, at(0, 0.68, 0.19), rgb(255, 250, 230), BALL))
 	followCatHead(ps)
 end
 

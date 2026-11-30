@@ -9,6 +9,15 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
 local Recipes = require(ReplicatedStorage.Shared.Recipes)
 
+-- Metas semanais (shared/WeeklyGoals): semana das metas, as 3 metas com o progresso, se o prêmio já foi
+-- resgatado e a sequência de Relâmpagos em andamento (vale entre os dias da mesma semana)
+export type Weekly = {
+	Week: number,
+	Goals: { { Kind: string, Item: string, Target: number, Progress: number } },
+	Claimed: boolean,
+	Streak: number,
+}
+
 export type Data = {
 	Money: number,
 	TotalEarned: number,
@@ -36,6 +45,9 @@ export type Data = {
 	WallColor: string, -- cor das paredes de dentro (Catalog.WallColors)
 	IntroSeen: boolean, -- já viu a fala da vovó no começo do primeiro dia
 	PastryTutorialSeen: boolean, -- já viu o tutorial do forno (primeiro dia com um quitute comprado)
+	Weekly: Weekly, -- metas da semana (sorteadas de novo quando a semana vira)
+	WeeklyRewards: { [string]: boolean }, -- prêmios exclusivos ganhos nas metas (decoração e pelagens do gato)
+	WeeklyStamps: number, -- semanas com as 3 metas completas e resgatadas
 	TestBackup: { Level: number, XP: number }?, -- nível/XP guardados pelo comando de teste unlockAll (fora do template)
 }
 
@@ -66,6 +78,9 @@ local TEMPLATE: Data = {
 	WallColor = "Cream",
 	IntroSeen = false,
 	PastryTutorialSeen = false,
+	Weekly = { Week = -1, Goals = {}, Claimed = false, Streak = 0 },
+	WeeklyRewards = {},
+	WeeklyStamps = 0,
 }
 
 local Store = ProfileStore.New("CafeData_v1", TEMPLATE)

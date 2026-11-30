@@ -132,6 +132,27 @@ return ByteNet.defineNamespace("Cafe", function()
 				pastryTutorialDue = ByteNet.bool, -- o próximo dia começa com o tutorial do forno
 			}),
 		}),
+		-- cliente -> servidor: resgatar o prêmio das metas semanais (as 3 metas completas; o valor é ignorado)
+		ClaimWeekly = ByteNet.definePacket({
+			value = ByteNet.bool,
+		}),
+		-- servidor -> cliente: metas da semana (shared/WeeklyGoals), progresso e prêmios exclusivos ganhos
+		WeeklyState = ByteNet.definePacket({
+			value = ByteNet.struct({
+				week = ByteNet.uint16, -- número da semana (segunda 00:00 UTC)
+				secondsLeft = ByteNet.uint32, -- até a próxima semana
+				goals = ByteNet.array(ByteNet.struct({
+					kind = ByteNet.string,
+					item = ByteNet.string, -- bebida/quitute da meta ("" = nenhum)
+					target = ByteNet.uint16,
+					progress = ByteNet.uint16,
+				})),
+				claimed = ByteNet.bool, -- prêmio desta semana já resgatado
+				nextReward = ByteNet.string, -- prêmio do próximo resgate ("" = já tem todos: só o carimbo)
+				rewards = ByteNet.array(ByteNet.string), -- prêmios exclusivos já ganhos
+				stamps = ByteNet.uint16, -- semanas completas
+			}),
+		}),
 		-- servidor -> cliente: resumo do dia que acabou
 		DayEnded = ByteNet.definePacket({
 			value = ByteNet.struct({

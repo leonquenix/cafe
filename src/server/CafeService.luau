@@ -12,6 +12,7 @@ local Progression = require(ReplicatedStorage.Shared.Progression)
 local Recipes = require(ReplicatedStorage.Shared.Recipes)
 local Barista = require(script.Parent.Barista)
 local DataService = require(script.Parent.DataService)
+local WeeklyService = require(script.Parent.WeeklyService)
 
 local Kind = Characters.Kind
 
@@ -191,6 +192,7 @@ local function sendState(player: Player)
 		introSeen = data.IntroSeen == true,
 		pastryTutorialDue = pastryTutorialDue(data),
 	}, player)
+	WeeklyService.send(player, data)
 end
 
 -- Rádio salvo vai pros atributos do jogador; estação acima do nível (ex.: save antigo ou setLevel pra baixo)
@@ -348,6 +350,7 @@ local function endDay(player: Player, session: Session, data: DataService.Data)
 	data.Level, data.XP = Progression.applyXp(data.Level, data.XP, gained)
 	local day = data.Day
 	data.Day += 1
+	WeeklyService.onDayEnded(player, data)
 
 	-- receitas novas entram no cardápio automaticamente
 	if #data.Menu > 0 then
@@ -487,7 +490,7 @@ local function pastryProblem(order: Order): string
 end
 
 -- Paga uma entrega correta e registra no dia/perfil. Retorna (ganho, gorjeta, tier, problema do doce).
-local function grant(session: Session, data: DataService.Data, order: Order, mult: number): (number, number, number, string)
+local function grant(player: Player, session: Session, data: DataService.Data, order: Order, mult: number): (number, number, number, string)
 	local d = Recipes.Drinks[order.drink]
 	local modifier = if order.modifier ~= "" then order.modifier else nil
 	local tier = Progression.tier(mult)
@@ -548,6 +551,17 @@ local function grant(session: Session, data: DataService.Data, order: Order, mul
 	if order.pastry ~= "" and problem == "" then
 		data.PastryStats[order.pastry] = (data.PastryStats[order.pastry] or 0) + 1
 	end
+	WeeklyService.onDelivered(player, data, {
+		correct = problem == "", -- cru, queimado ou sem o quitute não conta como "direitinho"
+		drinkOk = true,
+		drink = order.drink,
+		modifier = order.modifier,
+		tier = tier,
+		customerKind = order.kind,
+		pastry = order.pastry,
+		pastryOk = order.pastry ~= "" and problem == "",
+		pastryPerfect = order.pastryQuality == Catalog.PastryQuality.Perfect,
+	})
 
 	return earned, tip, tier, problem
 end
@@ -612,6 +626,18 @@ local function onSubmit(payload: any, player: Player?)
 		if pastryOk then
 			data.PastryStats[order.pastry] = (data.PastryStats[order.pastry] or 0) + 1
 		end
+		-- pedido errado quebra a sequência de Relâmpagos; o que veio certo ainda conta pras metas
+		WeeklyService.onDelivered(player, data, {
+			correct = false,
+			drinkOk = problem == "WrongPastry",
+			drink = order.drink,
+			modifier = order.modifier,
+			tier = 0,
+			customerKind = order.kind,
+			pastry = order.pastry,
+			pastryOk = pastryOk,
+			pastryPerfect = pastryOk and q == Catalog.PastryQuality.Perfect,
+		})
 		table.insert(session.delivered, {
 			drink = order.drink,
 			tier = 0,
@@ -628,7 +654,7 @@ local function onSubmit(payload: any, player: Player?)
 	end
 
 	local elapsed = (session.pausedAt or os.clock()) - order.assignedAt - Progression.GraceTime
-	local earned, tip, tier, pastry = grant(session, data, order, Progression.multiplier(elapsed))
+	local earned, tip, tier, pastry = grant(player, session, data, order, Progression.multiplier(elapsed))
 
 	Net.OrderResult.sendTo({ orderId = payload.orderId, success = true, problem = pastry, earned = earned, tip = tip, tier = tier }, player)
 	resolve(player, session, data)
@@ -727,7 +753,7 @@ local function onBuy(id: string, player: Player?)
 		apply = function()
 			data.Pastries[id] = true
 		end
-	elseif decor and not data.Decor[id] and decor.Level <= data.Level and (not decor.Requires or data.Decor[decor.Requires]) then
+	elseif decor and not decor.Weekly and not data.Decor[id] and decor.Level <= data.Level and (not decor.Requires or data.Decor[decor.Requires]) then
 		cost = decor.Cost
 		apply = function()
 			data.Decor[id] = true
@@ -821,7 +847,7 @@ function CafeService.forceEndDay(player: Player): (boolean, string)
 				order.pastryQuality = Catalog.PastryQuality.Ok
 				order.pastryBaked = order.pastry
 			end
-			grant(session, data, order, 1)
+			grant(player, session, data, order, 1)
 			session.resolved += 1
 			count += 1
 		end
@@ -845,6 +871,14 @@ function CafeService.start()
 	Net.StartDay.listen(onStartDay)
 	Net.RequestOrder.listen(onRequestOrder)
 	Net.ClaimMastery.listen(onClaimMastery)
+	Net.ClaimWeekly.listen(function(_, player: Player?)
+		local data = player and DataService.get(player)
+		if not player or not data then
+			return
+		end
+		WeeklyService.claim(player, data)
+		sendState(player)
+	end)
 	Net.WalkMode.listen(function(on: boolean, player: Player?)
 		local session = player and sessions[player]
 		if not player or not session then
@@ -863,6 +897,10 @@ function CafeService.start()
 		local coat = Catalog.CatColors[id]
 		-- pelagem acima do nível só vale se já for a atual (quem tinha escolhido antes não perde)
 		if not player or not data or not coat or (coat.Level > data.Level and data.CatColor ~= id) then
+			return
+		end
+		-- pelagem exclusiva das metas semanais: só depois de ganhar
+		if coat.Weekly and not WeeklyService.ownsReward(data, id) then
 			return
 		end
 		data.CatColor = id

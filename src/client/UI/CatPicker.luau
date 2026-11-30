@@ -2,7 +2,7 @@
 -- Pop-up do gatinho da vitrine: prévia 3D do gato e quadradinhos com as pelagens.
 -- Clicar numa cor troca a prévia; o nome da cor aparece com o cursor em cima (no celular, ao tocar).
 -- Pelagens acima do nível (Catalog.CatColors[].Level) ficam com cadeado e "Nível X"; a pelagem atual
--- continua escolhível mesmo se o nível dela subiu.
+-- continua escolhível mesmo se o nível dela subiu. As pelagens exclusivas das metas semanais só aparecem depois de ganhas.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -128,7 +128,17 @@ function CatPicker.show(options: Options)
 	local touchToken = 0
 	local swatches = {}
 	local level = peek(State.Level) :: number
-	for i, id in Catalog.CatColorOrder do
+	-- pelagens exclusivas das metas semanais só aparecem depois de ganhas
+	local coats = {}
+	for _, id in Catalog.CatColorOrder do
+		if not Catalog.CatColors[id].Weekly or peek(State.WeeklyRewards)[id] or id == options.Current then
+			table.insert(coats, id)
+		end
+	end
+	-- com mais de 6 cores os quadradinhos encolhem pra caber numa fileira só
+	local n = #coats
+	local swatchScale = math.min(1, 7.7 * (1 - 0.025 * (n - 1)) / n)
+	for i, id in coats do
 		local isSelected = scope:Computed(function(use)
 			return use(selected) == id
 		end)
@@ -146,7 +156,7 @@ function CatPicker.show(options: Options)
 				Text = "",
 				AutoButtonColor = false,
 				BackgroundColor3 = Theme.Paper,
-				Size = UDim2.fromScale(1, 1),
+				Size = UDim2.fromScale(swatchScale, swatchScale),
 				SizeConstraint = Enum.SizeConstraint.RelativeYY,
 				[Children] = {
 					scope:New("UICorner")({ CornerRadius = UDim.new(0.18, 0) }),

@@ -13,6 +13,7 @@ local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Characters = require(ReplicatedStorage.Shared.Characters)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Recipes = require(ReplicatedStorage.Shared.Recipes)
+local WeeklyGoals = require(ReplicatedStorage.Shared.WeeklyGoals)
 local Achievements = require(script.Achievements)
 local BackButton = require(script.UI.BackButton)
 local Bubble = require(script.UI.Bubble)
@@ -39,6 +40,7 @@ local TitleScreen = require(script.UI.TitleScreen)
 local Transition = require(script.UI.Transition)
 local WalkHud = require(script.UI.WalkHud)
 local WallPicker = require(script.UI.WallPicker)
+local WeeklyPanel = require(script.UI.WeeklyPanel)
 local WallPaint = require(script.WallPaint)
 
 local peek = Fusion.peek
@@ -70,6 +72,7 @@ DaySummary.init(playerGui)
 PrepScreen.init(playerGui)
 ThemePicker.init(playerGui)
 WallPicker.init(playerGui)
+WeeklyPanel.init(playerGui)
 RecipeBook.init(playerGui)
 Hud.new(playerGui)
 PastryPopup.init(playerGui)
@@ -131,7 +134,8 @@ local function showcaseDecor(id: string)
 		end
 		local duration = Decor.reveal(id)
 		local item = Catalog.Decor[id]
-		Transition.banner(`Nova decoração: {item.Name}!`, `Aconchego +{item.Cozy}  ·  {item.Description}`, item.Icon, duration + 1.4)
+		local subtitle = if item.Weekly then `Prêmio das metas semanais  ·  {item.Description}` else `Aconchego +{item.Cozy}  ·  {item.Description}`
+		Transition.banner(`Nova decoração: {item.Name}!`, subtitle, item.Icon, duration + 1.4)
 		task.wait(duration + 1.8)
 		CameraController.release(1.1)
 		task.wait(1.1)
@@ -387,6 +391,63 @@ PrepScreen.onWalls = function()
 	end)
 end
 
+-- Metas da semana: o painel abre por cima do menu "Antes de abrir". No resgate o servidor valida; decoração nova
+-- ganha a mesma apresentação da compra (câmera voando até ela), pelagem e carimbo ganham um aviso
+PrepScreen.onOpenWeekly = function()
+	WeeklyPanel.show({
+		OnClaim = function(reward)
+			local kind = WeeklyGoals.rewardKind(reward)
+			if kind == "decor" and not Decor.isBuilt(reward) then
+				pendingDecor[reward] = true
+			end
+			local stampsBefore = peek(State.Weekly).stamps
+			Net.ClaimWeekly.send(true)
+			task.spawn(function()
+				local t0 = os.clock()
+				while os.clock() - t0 < 3 do
+					if peek(State.Weekly).stamps > stampsBefore then
+						Sfx.play("CutePop")
+						if kind == "catColor" then
+							local coat = Catalog.CatColors[reward]
+							local hint = if peek(State.Owned).Cat then "Troque no Gatinho da Vitrine" else "Vale pro Gatinho da Vitrine"
+							Transition.banner(`Nova pelagem: {coat.Name}!`, `Prêmio das metas semanais  ·  {hint}`, "Cat", 3.5)
+						elseif kind ~= "decor" then
+							Transition.banner("Semana completa!", `Carimbo da semana  ·  {peek(State.Weekly).stamps} semanas completas`, "WeeklyGoals", 3.5)
+						end
+						return
+					end
+					task.wait()
+				end
+				pendingDecor[reward] = nil
+				Sfx.play("Denied")
+			end)
+		end,
+	})
+end
+
+-- avisa quando uma meta da semana fica completa (durante o expediente aparece no HUD)
+do
+	local lastWeek, lastDone = -1, {} :: { [number]: boolean }
+	State.scope:Observer(State.Weekly):onBind(function()
+		local w = peek(State.Weekly)
+		local done = {}
+		local newly = {}
+		for i, g in w.goals do
+			done[i] = g.progress >= g.target
+			if done[i] and lastWeek == w.week and not lastDone[i] then
+				table.insert(newly, g)
+			end
+		end
+		lastWeek, lastDone = w.week, done
+		for _, g in newly do
+			Hud.toast(`Meta da semana: {WeeklyGoals.describe({ Kind = g.kind, Item = g.item, Target = g.target, Progress = g.progress })}!`, Theme.Mustard)
+		end
+		if #newly > 0 and State.weeklyClaimable(w) then
+			task.delay(1.6, Hud.toast, "Metas da semana completas! Resgate o prêmio no menu", Theme.Mustard)
+		end
+	end)
+end
+
 -- Modo andar: solta o personagem pelo café (fora do expediente)
 PrepScreen.onWalk = function()
 	PrepScreen.close(function()
@@ -470,6 +531,10 @@ showTitle()
 
 Customers.start(function(customer)
 	Net.RequestOrder.send(customer.Index)
+end)
+
+Net.WeeklyState.listen(function(w)
+	State.applyWeekly(w)
 end)
 
 Net.DayPlan.listen(function(plan)
