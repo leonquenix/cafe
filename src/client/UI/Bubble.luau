@@ -18,6 +18,8 @@ export type OrderInfo = {
 	pastry: string,
 	tag: string?, -- "CRÍTICO", "O de sempre!" etc.
 	tagColor: Color3?,
+	name: string?, -- nome/apelido do regular amigo (fitinha embaixo do balão)
+	talk: boolean?, -- regular quer conversar (balãozinho de fala no canto)
 }
 
 local Bubble = {}
@@ -138,6 +140,35 @@ function Bubble.order(head: BasePart, info: OrderInfo): BillboardGui
 
 	if info.tag then
 		tagLabel(panel, info.tag, info.tagColor or Theme.Rose)
+	end
+	if info.name and info.name ~= "" then
+		local ribbon = Instance.new("Frame")
+		ribbon.Name = "NameRibbon"
+		ribbon.AnchorPoint = Vector2.new(0, 0.5)
+		ribbon.Position = UDim2.fromScale(-0.04, 1)
+		ribbon.Size = UDim2.fromScale(0.5, 0.22)
+		ribbon.BackgroundColor3 = Theme.SageDark
+		ribbon.ZIndex = 3
+		ribbon.Parent = panel
+		Theme.corner(ribbon, 0.5)
+		Theme.stroke(ribbon, 2)
+		local l = Theme.label(info.name, Theme.Paper)
+		l.Position = UDim2.fromScale(0.06, 0.12)
+		l.Size = UDim2.fromScale(0.88, 0.76)
+		l.ZIndex = 4
+		l.Parent = ribbon
+	end
+	if info.talk then
+		local talk = PixelArt.draw(Sprites.Talk, 5)
+		talk.Name = "Talk"
+		talk.AnchorPoint = Vector2.new(0.5, 0.5)
+		talk.Position = UDim2.fromScale(0.97, 0.04)
+		talk.Size = UDim2.fromScale(0.2, 0.36)
+		talk.Parent = panel
+		-- balança de leve pra chamar atenção
+		TweenService:Create(talk, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+			Rotation = 10,
+		}):Play()
 	end
 
 	gui.Parent = head

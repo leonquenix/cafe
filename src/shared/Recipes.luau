@@ -18,6 +18,7 @@ export type Drink = {
 	Price: number,
 	Level: number,
 	Secret: boolean?, -- fora do cardápio/livro: só um cliente específico pede
+	BookName: string?, -- nome na aba Segredos do livro (se for diferente do nome do pedido)
 	Theme: string?, -- bebida da estação: só é pedida com este tema da fachada em uso (Catalog.Themes)
 }
 
@@ -98,7 +99,7 @@ Recipes.DrinkOrder = {
 Recipes.ThemedDrinkOrder = { "PumpkinSpiceLatte", "Eggnog" }
 
 -- Bebidas secretas (easter egg): não entram no cardápio, no livro nem na maestria
-Recipes.SecretDrinkOrder = { "TripleMilk" }
+Recipes.SecretDrinkOrder = { "TripleMilk", "TripleMilkFancy" }
 
 local function drink(id: string, name: string, level: number, price: number, mix: boolean, ingredients: { [string]: number }): Drink
 	return { Id = id, Name = name, Level = level, Price = price, Mix = mix, Ingredients = ingredients }
@@ -136,6 +137,11 @@ Recipes.Drinks.Eggnog.Theme = "Christmas"
 
 Recipes.Drinks.TripleMilk = drink("TripleMilk", "Leite Triplo", 1, 10, true, { Milk = 3 })
 Recipes.Drinks.TripleMilk.Secret = true
+-- Leite Triplo Fantasia: nasceu no arco da Maduda (shared/Stories), só ela pede. BookName = nome no livro
+-- depois que ela dá o nome (no dia do desafio o balão mostra só "Leite Triplo com Canela")
+Recipes.Drinks.TripleMilkFancy = drink("TripleMilkFancy", "Leite Triplo com Canela", 16, 12, true, { Milk = 3, Cinnamon = 1 })
+Recipes.Drinks.TripleMilkFancy.Secret = true
+Recipes.Drinks.TripleMilkFancy.BookName = "Leite Triplo Fantasia"
 
 export type Modifier = {
 	Id: string,

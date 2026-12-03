@@ -21,10 +21,12 @@ local CameraController = require(script.CameraController)
 local Customers = require(script.Customers)
 local DayCycle = require(script.DayCycle)
 local Decor = require(script.Decor)
+local FriendDecor = require(script.FriendDecor)
 local OutsideTheme = require(script.OutsideTheme)
 local State = require(script.State)
 local Sfx = require(script.Sfx)
 local DaySummary = require(script.UI.DaySummary)
+local Dialogue = require(script.UI.Dialogue)
 local FreeCelebration = require(script.UI.FreeCelebration)
 local Hud = require(script.UI.Hud)
 local Minigame = require(script.UI.Minigame)
@@ -59,6 +61,7 @@ CameraController.start()
 CameraController.focus(TitleScreen.CameraPosition, TitleScreen.CameraTarget, 0, TitleScreen.FieldOfView)
 DayCycle.morning(0)
 Decor.start()
+FriendDecor.start()
 OutsideTheme.start()
 WallPaint.start()
 -- pop de bolha em todos os botões (antes das telas serem criadas)
@@ -69,6 +72,7 @@ BackButton.init(playerGui)
 WalkHud.init(playerGui)
 Transition.init(playerGui)
 DaySummary.init(playerGui)
+Dialogue.init(playerGui)
 PrepScreen.init(playerGui)
 ThemePicker.init(playerGui)
 WallPicker.init(playerGui)
@@ -567,8 +571,18 @@ task.spawn(function()
 	end
 end)
 
-local function tagFor(customer): (string?, Color3?)
-	if customer.Kind == Kind.Critic then
+-- conversa de história (shared/Stories): o servidor manda as falas; o conselho escolhido volta pra ele
+Dialogue.onChoice = function(customerId, choice)
+	Net.StoryChoice.send({ customerId = customerId, choice = choice })
+end
+Net.StoryBeat.listen(function(beat)
+	Dialogue.push(beat)
+end)
+
+local function tagFor(customer, order): (string?, Color3?)
+	if order.tag ~= "" then
+		return order.tag, if order.tag == "O de sempre!" then Theme.SageDark else Color3.fromRGB(214, 110, 60)
+	elseif customer.Kind == Kind.Critic then
 		return "CRÍTICO", Color3.fromRGB(150, 40, 60)
 	elseif customer.Kind == Kind.Kid then
 		return "Pequeno cliente", Color3.fromRGB(120, 170, 220)
@@ -583,18 +597,22 @@ Net.OrderAssigned.listen(function(order)
 	end
 	currentOrder = order
 	currentCustomer = customer
-	local tag, tagColor = tagFor(customer)
+	local tag, tagColor = tagFor(customer, order)
 	Customers.showOrder(customer, {
 		drink = order.drink,
 		modifier = order.modifier,
 		pastry = order.pastry,
 		tag = tag,
 		tagColor = tagColor,
+		name = order.name,
+		talk = order.talk,
 	})
-	-- o doce vem primeiro (pop-up do forno); a bebida só abre depois
+	-- o doce vem primeiro (pop-up do forno); a bebida só abre depois (e só depois da conversa, se tiver uma aberta)
 	local drinkOnly = table.clone(order)
 	drinkOnly.pastry = ""
-	task.delay(if order.pastry ~= "" then PASTRY_POPUP_DELAY else 0.6, function()
+	task.spawn(function()
+		Dialogue.waitClosed()
+		task.wait(if order.pastry ~= "" then PASTRY_POPUP_DELAY else 0.6)
 		if currentOrder ~= order then
 			return
 		end
@@ -624,7 +642,12 @@ minigame.onServe = function(orderId, ingredients, mixed, stirred)
 	})
 end
 
-local function thanksFor(customer, tier: number): string
+local function thanksFor(customer, tier: number, order): string
+	-- regular amigo (1 coração): cumprimenta pelo nome
+	if customer.Kind == Kind.Regular and order and order.name ~= "" then
+		local r = Characters.Regulars[customer.Regular]
+		return `{if r and r.She then "Obrigada" else "Valeu"}, {player.DisplayName}!`
+	end
 	if customer.Kind == Kind.Critic then
 		return if tier >= 3 then "Magnífico." else "Hmm. Anotado."
 	elseif customer.Kind == Kind.Kid then
@@ -639,6 +662,7 @@ Net.OrderResult.listen(function(result)
 	end
 	local color = Recipes.blend(minigame:currentPortions())
 	local customer = currentCustomer
+	local order = currentOrder
 	currentOrder = nil
 	currentCustomer = nil
 	minigame:serveDone(result.success)
@@ -648,7 +672,7 @@ Net.OrderResult.listen(function(result)
 		Hud.payout(result.earned, result.tier, result.tip)
 		Hud.toast(if result.problem == "RawPastry" then "Quitute cru: pagou só a bebida" else "Quitute queimado: pagou só a bebida", Theme.Rose)
 	elseif result.success then
-		Customers.serveFront(color, if customer then thanksFor(customer, result.tier) else nil, true)
+		Customers.serveFront(color, if customer then thanksFor(customer, result.tier, order) else nil, true)
 		Hud.payout(result.earned, result.tier, result.tip)
 	else
 		local complaint, toast = "Não era isso...", "Pedido errado: sem pagamento"
@@ -670,6 +694,10 @@ Net.OrderResult.listen(function(result)
 			toast = string.gsub(toast, "sem pagamento", "pagou só o quitute")
 			Hud.payout(result.earned, -1, 0) -- sem selo de velocidade: a bebida não contou
 		end
+		-- regular não fica bravo: amizade nunca cai
+		if customer and customer.Kind == Kind.Regular then
+			complaint = "Tudo bem! Amanhã você acerta!"
+		end
 		Customers.serveFront(color, complaint, false)
 		Hud.toast(toast, Theme.Rose)
 	end
@@ -688,6 +716,8 @@ Net.DayEnded.listen(function(summary)
 	end
 	Customers.dismissAll()
 	task.spawn(function()
+		-- a conversa do último cliente termina antes da noite cair
+		Dialogue.waitClosed()
 		-- deixa o último cliente sair e a noite cair antes do placar
 		task.wait(1.8)
 		DayCycle.night(3)

@@ -11,6 +11,8 @@ local TweenService = game:GetService("TweenService")
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Recipes = require(ReplicatedStorage.Shared.Recipes)
+local Characters = require(ReplicatedStorage.Shared.Characters)
+local Stories = require(ReplicatedStorage.Shared.Stories)
 local Achievements = require(script.Parent.Parent.Achievements)
 local Glass = require(script.Parent.Parent.Art.Glass)
 local PixelArt = require(script.Parent.Parent.Art.PixelArt)
@@ -371,6 +373,68 @@ local function recipeCard(scope: any, order: number, kind: Achievements.Kind, id
 	return card
 end
 
+-- Quem pede a bebida secreta (pedido fixo do regular ou bebida que nasceu no arco dele)
+local function secretOwner(id: string): string?
+	for _, r in Characters.Regulars do
+		if r.Order == id then
+			return r.Name
+		end
+	end
+	for key, arc in Stories.Arcs do
+		for _, e in arc.Endings do
+			if e.Secret == id or e.Alt == id then
+				local i = Characters.ByKey[key]
+				return if i then Characters.Regulars[i].Name else nil
+			end
+		end
+	end
+	return nil
+end
+
+-- Card da aba Segredos: bebida ensinada por um cliente amigo (fora do cardápio e das conquistas)
+local function secretCard(scope: any, order: number, id: string): Frame
+	local drink = Recipes.Drinks[id]
+	local glass = Glass.new()
+	glass:setPortions(Recipes.portions(id))
+	glass:setMix(if drink.Mix then 1 else 0, 0)
+	glass:setLevel(glass:targetLevel())
+	local owner = secretOwner(id)
+	return scope:New("Frame")({
+		Name = id,
+		LayoutOrder = order,
+		BackgroundColor3 = Color3.fromRGB(253, 236, 240),
+		[Children] = {
+			scope:New("UICorner")({ CornerRadius = UDim.new(0, 10) }),
+			scope:New("UIStroke")({ Thickness = 3, Color = Theme.Rose }),
+			scope:New("Frame")({
+				BackgroundTransparency = 1,
+				Position = UDim2.fromScale(0.03, 0.1),
+				Size = UDim2.fromScale(0.26, 0.8),
+				[Children] = glass.Root,
+			}),
+			label(scope, drink.BookName or drink.Name, {
+				Position = UDim2.fromScale(0.32, 0.08),
+				Size = UDim2.fromScale(0.64, 0.19),
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}),
+			label(scope, `{Recipes.describe(id)} · {Recipes.mixText(id)}`, {
+				Position = UDim2.fromScale(0.32, 0.32),
+				Size = UDim2.fromScale(0.64, 0.24),
+				TextWrapped = true,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextColor3 = Theme.WoodDark,
+				Font = Enum.Font.Gotham,
+			}),
+			label(scope, if owner then `Receita secreta · só {owner} pede` else "Receita secreta", {
+				Position = UDim2.fromScale(0.32, 0.66),
+				Size = UDim2.fromScale(0.64, 0.2),
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextColor3 = Color3.fromRGB(200, 90, 110),
+			}),
+		},
+	}) :: Frame
+end
+
 function RecipeBook.show()
 	if isOpen then
 		return
@@ -421,15 +485,27 @@ function RecipeBook.show()
 		})
 	end
 
+	-- aba Segredos (bebidas ensinadas pelos clientes amigos): só aparece depois da primeira
+	local secretCards = {}
+	for _, id in Recipes.SecretDrinkOrder do
+		if peek(State.Secrets)[id] then
+			table.insert(secretCards, secretCard(scope, #secretCards + 1, id))
+		end
+	end
+	local hasSecrets = #secretCards > 0
+
 	local function tabButton(kind: Achievements.Kind, text: string, order: number): TextButton
 		-- bolinha maior que a do HUD (a aba é baixinha e o padding encolhe a área dos filhos)
-		local alert = BookAlert(scope, kind)
-		alert.Size = UDim2.fromScale(1.1, 1.1)
-		alert.Position = UDim2.fromScale(0.94, 0.05)
+		local alert: any = {} -- segredos não têm marcos (sem bolinha)
+		if (kind :: string) ~= "Secret" then
+			alert = BookAlert(scope, kind)
+			alert.Size = UDim2.fromScale(1.1, 1.1)
+			alert.Position = UDim2.fromScale(0.94, 0.05)
+		end
 		return scope:New("TextButton")({
 			Name = kind,
 			LayoutOrder = order,
-			Size = UDim2.fromScale(0.48, 1),
+			Size = UDim2.fromScale(if hasSecrets then 0.31 else 0.48, 1),
 			BackgroundColor3 = scope:Computed(function(use)
 				return if use(tab) == kind then Theme.Mustard else Theme.PaperShade
 			end),
@@ -489,6 +565,7 @@ function RecipeBook.show()
 							}),
 							tabButton("Drink", "Bebidas", 1),
 							tabButton("Pastry", "Quitutes", 2),
+							if hasSecrets then tabButton("Secret" :: any, "Segredos", 3) else {},
 						},
 					}),
 					scope:New("TextButton")({
@@ -521,6 +598,7 @@ function RecipeBook.show()
 							scope:New("UIStroke")({ Thickness = 3, Color = Theme.Ink }),
 							page("Drink", cardsOf("Drink"), 150, 3),
 							page("Pastry", cardsOf("Pastry"), 150, 3),
+							if hasSecrets then page("Secret" :: any, secretCards, 150, 3) else {},
 						},
 					}),
 				},

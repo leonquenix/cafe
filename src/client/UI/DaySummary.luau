@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Characters = require(ReplicatedStorage.Shared.Characters)
 local Progression = require(ReplicatedStorage.Shared.Progression)
 local Recipes = require(ReplicatedStorage.Shared.Recipes)
 local Glass = require(script.Parent.Parent.Art.Glass)
@@ -35,6 +36,7 @@ export type Summary = {
 	xpBefore: number,
 	levelAfter: number,
 	xpAfter: number,
+	friendsUp: { number }?, -- regulares que ganharam um coração inteiro hoje (shared/Stories)
 }
 
 local DaySummary = {}
@@ -671,9 +673,49 @@ function DaySummary.show(summary: Summary, onContinue: () -> ())
 	end
 	local gridShrink = 7 / gridCols
 
-	-- reviews
+	-- reviews (com coração novo de amizade, a primeira linha é dele: "A Maduda gosta mais de você")
 	local reviewCards = {}
-	for i, review in Reviews.generate(summary.orders, 3) do
+	local friends = {}
+	for _, i in summary.friendsUp or {} do
+		local r = Characters.Regulars[i]
+		if r then
+			table.insert(friends, `{if r.She then "a" else "o"} {r.Name}`)
+		end
+	end
+	if #friends > 0 then
+		local names = table.concat(friends, ", ", 1, #friends - 1) .. (if #friends > 1 then " e " else "") .. friends[#friends]
+		local text = string.upper(string.sub(names, 1, 1)) .. string.sub(names, 2) .. (if #friends > 1 then " gostam" else " gosta") .. " mais de você"
+		local heart = PixelArt.draw(Sprites.Heart)
+		heart.AnchorPoint = Vector2.new(0, 0.5)
+		heart.Position = UDim2.fromScale(0.04, 0.5)
+		heart.Size = UDim2.fromScale(0.5, 0.5)
+		heart.SizeConstraint = Enum.SizeConstraint.RelativeYY
+		table.insert(
+			reviewCards,
+			panel(scope, {
+				Name = "Friends",
+				LayoutOrder = 0,
+				BackgroundColor3 = Color3.fromRGB(253, 236, 240),
+				Size = UDim2.fromScale(1, 0.31),
+				[Children] = {
+					heart,
+					label(scope, text, {
+						Position = UDim2.fromScale(0.2, 0.18),
+						Size = UDim2.fromScale(0.76, 0.4),
+						TextWrapped = true,
+						TextXAlignment = Enum.TextXAlignment.Left,
+					}),
+					label(scope, "Um coração de amizade a mais", {
+						Position = UDim2.fromScale(0.2, 0.6),
+						Size = UDim2.fromScale(0.76, 0.22),
+						TextXAlignment = Enum.TextXAlignment.Left,
+						TextColor3 = Theme.WoodDark,
+					}),
+				},
+			})
+		)
+	end
+	for i, review in Reviews.generate(summary.orders, if #friends > 0 then 2 else 3) do
 		local stars = starsRow(review.Stars, UDim2.fromScale(0.5, 0.22))
 		stars.Position = UDim2.fromScale(0.04, 0.08)
 		local tag = nil

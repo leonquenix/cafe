@@ -393,6 +393,14 @@ local function weeklyDecorCard(scope: any, order: number, d: Catalog.Decor): Fra
 	return card
 end
 
+-- Presente de um cliente amigo (shared/Stories): só aparece depois de ganho, com o liga/desliga
+local function giftDecorCard(scope: any, order: number, d: Catalog.Decor): Frame
+	local enabled = scope:Value(false)
+	local card = shopCard(scope, order, d.Icon, d.Name, `{d.Description} Presente de um cliente amigo.`, nil, "Presente!", enabled, function() end)
+	decorToggle(scope, d.Id).Parent = card
+	return card
+end
+
 -- Gatinho: o botão abre o pop-up de cores (comprar já escolhendo a pelagem; depois, trocar de graça)
 local function catCard(scope: any, order: number, d: Catalog.Decor): Frame
 	local owned = scope:Computed(function(use)
@@ -513,7 +521,18 @@ local function decorSections(scope: any, cellHeight: number): { Frame }
 			continue
 		end
 		local cards
-		if groupId == "Cafe" then
+		if groupId == "Friends" then
+			-- presentes: só os que já ganhou (sem nenhum, a seção nem aparece)
+			cards = {}
+			for _, d in items do
+				if peek(State.Owned)[d.Id] then
+					table.insert(cards, giftDecorCard(scope, #cards + 1, d))
+				end
+			end
+			if #cards == 0 then
+				continue
+			end
+		elseif groupId == "Cafe" then
 			cards = cafeCards(scope, items)
 		elseif groupId == "Weekly" then
 			-- na ordem do catálogo (todas de graça)
@@ -565,7 +584,7 @@ local function decorSections(scope: any, cellHeight: number): { Frame }
 								TextXAlignment = Enum.TextXAlignment.Left,
 							}),
 							if groupId ~= "Cafe"
-								then label(scope, if groupId == "Weekly" then "Só se ganha completando as metas da semana" else "Cada enfeite liga e desliga quando você quiser", {
+								then label(scope, if groupId == "Weekly" then "Só se ganha completando as metas da semana" elseif groupId == "Friends" then "Lembranças dos clientes amigos" else "Cada enfeite liga e desliga quando você quiser", {
 									AnchorPoint = Vector2.new(1, 0),
 									Position = UDim2.new(1, 0, 0, 8),
 									Size = UDim2.new(0.5, 0, 1, -14),

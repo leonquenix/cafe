@@ -12,6 +12,7 @@ local Progression = require(ReplicatedStorage.Shared.Progression)
 local Recipes = require(ReplicatedStorage.Shared.Recipes)
 local Barista = require(script.Parent.Barista)
 local DataService = require(script.Parent.DataService)
+local StoryService = require(script.Parent.StoryService)
 local WeeklyService = require(script.Parent.WeeklyService)
 
 local Kind = Characters.Kind
@@ -27,6 +28,9 @@ type Order = {
 	kind: number,
 	pastryQuality: number, -- Catalog.PastryQuality; -1 = o pop-up do forno ainda está aberto
 	pastryBaked: string, -- quitute que o jogador escolheu e assou ("" = nenhum / fechou no X)
+	regular: number, -- índice em Characters.Regulars (0 = não é regular)
+	favorite: boolean, -- pedido da favorita do regular (ou o alternativo/escolhido na história): vale coração
+	tag: string, -- etiqueta do balão ("O de sempre!", "Dia de aventura!")
 }
 type Delivered = {
 	drink: string,
@@ -51,6 +55,9 @@ type Session = {
 	wrong: number,
 	pausedAt: number?, -- livro de receitas aberto: o relógio do pedido está parado desde aqui
 	forcePastry: boolean, -- dia do tutorial do forno: o primeiro cliente sempre pede um quitute
+	story: StoryService.StorySession?, -- conversa de história de hoje (server/StoryService)
+	awaiting: boolean, -- a conversa espera uma escolha: o atendimento só termina depois dela
+	heartsUp: { number }, -- regulares que ganharam um coração inteiro hoje (resumo do dia)
 }
 
 local sessions: { [Player]: Session } = {}
@@ -72,6 +79,9 @@ local function newSession(): Session
 		wrong = 0,
 		pausedAt = nil,
 		forcePastry = false,
+		story = nil,
+		awaiting = false,
+		heartsUp = {},
 	}
 end
 
@@ -166,6 +176,10 @@ local function sendState(player: Player)
 			table.insert(hidden, id)
 		end
 	end
+	local secrets = {}
+	for id in data.Secrets or {} do
+		table.insert(secrets, id)
+	end
 
 	Net.PlayerState.sendTo({
 		money = math.clamp(data.Money, 0, 4294967295),
@@ -191,6 +205,9 @@ local function sendState(player: Player)
 		wallColor = if Catalog.WallColors[data.WallColor] then data.WallColor else Catalog.DefaultWallColor,
 		introSeen = data.IntroSeen == true,
 		pastryTutorialDue = pastryTutorialDue(data),
+		friends = StoryService.payload(data),
+		mural = data.Mural or {},
+		secrets = secrets,
 	}, player)
 	WeeklyService.send(player, data)
 end
@@ -207,7 +224,8 @@ end
 
 ------------------------------------------------------------------ plano do dia
 
-local function makePlan(data: DataService.Data): { PlanEntry }
+-- Plano do dia + a conversa de história de hoje (regular com passo pendente e liberado tem prioridade numa vaga)
+local function makePlan(data: DataService.Data): ({ PlanEntry }, StoryService.StorySession?)
 	local n = Progression.ordersForLevel(data.Level)
 	local plan: { PlanEntry } = {}
 	for i = 1, n do
@@ -232,12 +250,29 @@ local function makePlan(data: DataService.Data): { PlanEntry }
 			table.insert(eligible, r)
 		end
 	end
-	for _ = 1, math.min(2, #eligible) do
-		local r = table.remove(eligible, rng:NextInteger(1, #eligible)) :: Characters.Regular
+	local keys = {}
+	for _, r in eligible do
+		table.insert(keys, r.Key)
+	end
+	local storyKey = StoryService.pick(data, keys)
+	local story: StoryService.StorySession? = nil
+	for k = 1, math.min(2, #eligible) do
+		local pick = rng:NextInteger(1, #eligible)
+		if k == 1 and storyKey then
+			for i, r in eligible do
+				if r.Key == storyKey then
+					pick = i
+				end
+			end
+		end
+		local r = table.remove(eligible, pick) :: Characters.Regular
 		local slot = takeSlot()
 		if slot then
 			plan[slot].kind = Kind.Regular
 			plan[slot].regular = r.Id
+			if k == 1 and storyKey then
+				story = { slot = slot, key = r.Key, regular = r.Id, stage = "pending" }
+			end
 		end
 	end
 
@@ -255,27 +290,32 @@ local function makePlan(data: DataService.Data): { PlanEntry }
 			end
 		end
 	end
-	return plan
+	return plan, story
 end
 
-local function chooseDrink(data: DataService.Data, entry: PlanEntry): string
+-- Bebida do pedido + etiqueta do balão + se é a favorita do regular. story = conversa de hoje, se for este cliente
+local function chooseDrink(data: DataService.Data, entry: PlanEntry, story: StoryService.StorySession?): (string, string, boolean)
 	local menu = menuOf(data)
 	local regular = if entry.kind == Kind.Regular then Characters.Regulars[entry.regular] else nil
-	if regular and regular.Order then
-		return regular.Order
-	elseif entry.kind == Kind.Kid then
+	if regular then
+		local drink, tag = StoryService.regularOrder(data, regular, story)
+		if drink then
+			return drink, tag, true
+		end
+	end
+	if entry.kind == Kind.Kid then
 		local choc = {}
 		for _, id in Progression.drinksForLevel(data.Level) do
 			if Recipes.Drinks[id].Ingredients.Chocolate and not Recipes.Drinks[id].Ingredients.Coffee then
 				table.insert(choc, id)
 			end
 		end
-		return choc[rng:NextInteger(1, #choc)]
+		return choc[rng:NextInteger(1, #choc)], "", false
 	end
 	-- bebida da estação (Halloween, Natal...): com o tema da fachada em uso, 1 em cada 4 pedidos
 	local seasonal = Progression.themedDrinks(data.Theme, data.Level)
 	if #seasonal > 0 and rng:NextNumber() < 0.25 then
-		return seasonal[rng:NextInteger(1, #seasonal)]
+		return seasonal[rng:NextInteger(1, #seasonal)], "", false
 	end
 	if entry.kind == Kind.Critic then
 		-- o crítico prefere o que tem de mais caro no cardápio
@@ -284,9 +324,9 @@ local function chooseDrink(data: DataService.Data, entry: PlanEntry): string
 			return Recipes.Drinks[a].Price > Recipes.Drinks[b].Price
 		end)
 		local top = math.max(1, math.ceil(#sorted / 2))
-		return sorted[rng:NextInteger(1, top)]
+		return sorted[rng:NextInteger(1, top)], "", false
 	end
-	return Progression.randomFrom(menu, data.Level, rng)
+	return Progression.randomFrom(menu, data.Level, rng), "", false
 end
 
 local function chooseModifier(data: DataService.Data, entry: PlanEntry, drink: string): string
@@ -373,6 +413,7 @@ local function endDay(player: Player, session: Session, data: DataService.Data)
 		xpBefore = xpBefore,
 		levelAfter = data.Level,
 		xpAfter = data.XP,
+		friendsUp = session.heartsUp,
 	}, player)
 	sendState(player)
 end
@@ -384,6 +425,26 @@ local function resolve(player: Player, session: Session, data: DataService.Data)
 	else
 		sendState(player)
 	end
+end
+
+-- Cliente atendido: corações e conversa de história (server/StoryService). Se a conversa espera um conselho, o
+-- atendimento só termina com a escolha (ou depois de 3 min, se a resposta nunca vier)
+local function finish(player: Player, session: Session, data: DataService.Data, order: Order, drinkOk: boolean)
+	if StoryService.afterServe(player, session.story, data, order, drinkOk, session.heartsUp) then
+		session.awaiting = true
+		local story = session.story
+		task.delay(180, function()
+			if sessions[player] == session and session.awaiting and session.story == story then
+				session.awaiting = false
+				if story then
+					story.stage = "done"
+				end
+				resolve(player, session, data)
+			end
+		end)
+		return
+	end
+	resolve(player, session, data)
 end
 
 ------------------------------------------------------------------ handlers
@@ -416,10 +477,50 @@ local function onStartDay(action: number, player: Player?)
 	local fresh = newSession()
 	fresh.dayActive = true
 	fresh.forcePastry = tutorial
-	fresh.plan = makePlan(data)
+	fresh.plan, fresh.story = makePlan(data)
 	sessions[player] = fresh
 	Net.DayPlan.sendTo(fresh.plan, player)
 	sendState(player)
+end
+
+-- Cria o pedido do cliente `index` do plano (se ainda não tem) e manda pro jogador
+local function assignOrder(player: Player, session: Session, data: DataService.Data, index: number)
+	local entry = session.plan[index]
+	local order = session.order
+	if not order or order.customerId ~= index then
+		nextOrderId = nextOrderId % 65535 + 1
+		local story = if session.story and session.story.slot == index then session.story else nil
+		local drink, tag, favorite = chooseDrink(data, entry, story)
+		order = {
+			orderId = nextOrderId,
+			customerId = index,
+			drink = drink,
+			modifier = chooseModifier(data, entry, drink),
+			pastry = "",
+			assignedAt = os.clock(),
+			kind = entry.kind,
+			pastryQuality = 0,
+			pastryBaked = "",
+			regular = if entry.kind == Kind.Regular then entry.regular else 0,
+			favorite = favorite,
+			tag = tag,
+		}
+		order.pastry = choosePastry(data, entry, session.forcePastry and index == 1)
+		order.pastryQuality = if order.pastry ~= "" then -1 else 0
+		session.order = order
+	end
+	local o = order :: Order
+	local regular = Characters.Regulars[o.regular]
+	Net.OrderAssigned.sendTo({
+		orderId = o.orderId,
+		customerId = o.customerId,
+		drink = o.drink,
+		modifier = o.modifier,
+		pastry = o.pastry,
+		tag = o.tag,
+		name = if regular then StoryService.displayName(data, regular) else "",
+		talk = StoryService.wantsTalk(session.story, o.customerId),
+	}, player)
 end
 
 local function onRequestOrder(index: number, player: Player?)
@@ -437,31 +538,12 @@ local function onRequestOrder(index: number, player: Player?)
 	end
 	local order = session.order
 	if not order or order.customerId ~= index then
-		nextOrderId = nextOrderId % 65535 + 1
-		local drink = chooseDrink(data, entry)
-		order = {
-			orderId = nextOrderId,
-			customerId = index,
-			drink = drink,
-			modifier = chooseModifier(data, entry, drink),
-			pastry = "",
-			assignedAt = os.clock(),
-			kind = entry.kind,
-			pastryQuality = 0,
-			pastryBaked = "",
-		}
-		order.pastry = choosePastry(data, entry, session.forcePastry and index == 1)
-		order.pastryQuality = if order.pastry ~= "" then -1 else 0
-		session.order = order
+		-- passo de história que conversa na chegada: o pedido sai depois da escolha (StoryChoice)
+		if StoryService.beforeOrder(player, session.story, data, index) then
+			return
+		end
 	end
-	local o = order :: Order
-	Net.OrderAssigned.sendTo({
-		orderId = o.orderId,
-		customerId = o.customerId,
-		drink = o.drink,
-		modifier = o.modifier,
-		pastry = o.pastry,
-	}, player)
+	assignOrder(player, session, data, index)
 end
 
 -- O jogador assou outro quitute, não o pedido: conta como pedido errado, qualquer que seja o ponto
@@ -649,7 +731,7 @@ local function onSubmit(payload: any, player: Player?)
 			pastryOk = pastryOk,
 		})
 		Net.OrderResult.sendTo({ orderId = payload.orderId, success = false, problem = problem, earned = earned, tip = 0, tier = 0 }, player)
-		resolve(player, session, data)
+		finish(player, session, data, order, problem == "WrongPastry")
 		return
 	end
 
@@ -657,7 +739,7 @@ local function onSubmit(payload: any, player: Player?)
 	local earned, tip, tier, pastry = grant(player, session, data, order, Progression.multiplier(elapsed))
 
 	Net.OrderResult.sendTo({ orderId = payload.orderId, success = true, problem = pastry, earned = earned, tip = tip, tier = tier }, player)
-	resolve(player, session, data)
+	finish(player, session, data, order, true)
 end
 
 -- Pop-up do forno fechou: guarda como o doce saiu e o relógio da bebida começa agora
@@ -753,7 +835,7 @@ local function onBuy(id: string, player: Player?)
 		apply = function()
 			data.Pastries[id] = true
 		end
-	elseif decor and not decor.Weekly and not data.Decor[id] and decor.Level <= data.Level and (not decor.Requires or data.Decor[decor.Requires]) then
+	elseif decor and not decor.Weekly and not decor.Gift and not data.Decor[id] and decor.Level <= data.Level and (not decor.Requires or data.Decor[decor.Requires]) then
 		cost = decor.Cost
 		apply = function()
 			data.Decor[id] = true
@@ -823,6 +905,13 @@ function CafeService.forceEndDay(player: Player): (boolean, string)
 		return false, "Nenhum dia em andamento"
 	end
 	local count = 0
+	-- conversa esperando um conselho: fica sem resposta
+	if session.awaiting then
+		session.awaiting = false
+		if session.story then
+			session.story.stage = "done"
+		end
+	end
 	for index, entry in session.plan do
 		if entry.status == "pending" then
 			local current = session.order
@@ -841,6 +930,9 @@ function CafeService.forceEndDay(player: Player): (boolean, string)
 					kind = entry.kind,
 					pastryQuality = 0,
 					pastryBaked = "",
+					regular = if entry.kind == Kind.Regular then entry.regular else 0,
+					favorite = false,
+					tag = "",
 				}
 			end
 			if order.pastryQuality == -1 then
@@ -888,6 +980,27 @@ function CafeService.start()
 		Barista.setWalking(player, on and not session.dayActive)
 	end)
 	Net.SubmitDrink.listen(onSubmit)
+	-- conselho escolhido na conversa de história
+	Net.StoryChoice.listen(function(value, player: Player?)
+		local session = player and sessions[player]
+		local data = player and DataService.get(player)
+		if not player or not session or not data then
+			return
+		end
+		local result = StoryService.onChoice(player, session.story, data, value.customerId, value.choice, session.heartsUp)
+		if result == "before" then
+			if session.dayActive then
+				assignOrder(player, session, data, value.customerId)
+			end
+		elseif result == "after" then
+			if session.awaiting then
+				session.awaiting = false
+				resolve(player, session, data)
+			else
+				sendState(player)
+			end
+		end
+	end)
 	Net.PastryDone.listen(onPastryDone)
 	Net.Pause.listen(onPause)
 	Net.Buy.listen(onBuy)

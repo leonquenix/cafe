@@ -33,6 +33,7 @@ export type Decor = {
 	Requires: string?, -- só pode comprar depois desta outra decoração (ex.: gorro precisa do gato)
 	Slot: string?, -- vaga exclusiva (Catalog.DecorSlots): ligar uma desliga as outras da mesma vaga
 	Weekly: boolean?, -- prêmio exclusivo das metas semanais (shared/WeeklyGoals): não se compra na loja
+	Gift: boolean?, -- presente de um cliente amigo (shared/Stories): não se compra, só aparece na loja depois de ganho
 }
 
 local Catalog = {}
@@ -176,6 +177,8 @@ Catalog.DecorOrder = {
 	"WeeklyStarLights",
 	"WeeklyTrophy",
 	"WeeklyCatCrown",
+	"FriendMural",
+	"RexPlush",
 }
 Catalog.Decor = {
 	Rug = { Id = "Rug", Name = "Tapete de Lã", Description = "Quentinho pros pés.", Icon = "Rug", Cost = 80, Cozy = 1, Level = 3, Slot = "Rug" },
@@ -850,14 +853,38 @@ Catalog.Decor = {
 		Requires = "Cat",
 		Slot = "CatHat",
 	},
+	-- Presentes dos clientes amigos (shared/Stories): de graça, sem aconchego, só se ganha nas histórias
+	FriendMural = {
+		Id = "FriendMural",
+		Name = "Mural de Cortiça",
+		Description = "Lembranças dos clientes amigos, presas com tachinha.",
+		Icon = "FriendMural",
+		Cost = 0,
+		Cozy = 0,
+		Level = 1,
+		Group = "Friends",
+		Gift = true,
+	},
+	RexPlush = {
+		Id = "RexPlush",
+		Name = "Rex",
+		Description = "O dinossauro da Maduda. Cuida do leite triplo no balcão.",
+		Icon = "RexPlush",
+		Cost = 0,
+		Cozy = 0,
+		Level = 1,
+		Group = "Friends",
+		Gift = true,
+	},
 } :: { [string]: Decor }
 
 -- Grupos da aba Decoração (um título por grupo, nesta ordem). Icon = sprite do título.
 export type DecorGroup = { Id: string, Name: string, Icon: string }
-Catalog.DecorGroupOrder = { "Cafe", "Weekly", "Easter", "Halloween", "Christmas", "Love", "Patrick", "Carnival", "Junina" }
+Catalog.DecorGroupOrder = { "Cafe", "Weekly", "Friends", "Easter", "Halloween", "Christmas", "Love", "Patrick", "Carnival", "Junina" }
 Catalog.DecorGroups = {
 	Cafe = { Id = "Cafe", Name = "Café", Icon = "Heart" },
 	Weekly = { Id = "Weekly", Name = "Metas da Semana", Icon = "WeeklyGoals" },
+	Friends = { Id = "Friends", Name = "Presentes", Icon = "Heart" },
 	Easter = { Id = "Easter", Name = "Páscoa", Icon = "ThemeEaster" },
 	Halloween = { Id = "Halloween", Name = "Halloween", Icon = "ThemeHalloween" },
 	Christmas = { Id = "Christmas", Name = "Natal", Icon = "ThemeChristmas" },

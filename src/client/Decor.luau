@@ -3635,6 +3635,22 @@ function Decor.setCatColor(coatId: string)
 	build("Cat")
 end
 
+-- Decorações construídas fora daqui (client/FriendDecor: presentes dos clientes amigos e o mural)
+function Decor.register(id: string, builder: (Model) -> ())
+	BUILDERS[id] = builder
+end
+
+-- Reconstrói na hora uma decoração montada (ex.: mural com um item novo)
+function Decor.rebuild(id: string)
+	if built[id] and not appearing[id] then
+		unbuild(id)
+		build(id)
+	end
+end
+
+Decor.part = part
+Decor.addAnimator = addAnimator
+
 function Decor.start()
 	container = Instance.new("Folder")
 	container.Name = "ClientDecor"

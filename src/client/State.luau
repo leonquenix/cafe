@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Fusion = require(ReplicatedStorage.Packages.Fusion)
+local Characters = require(ReplicatedStorage.Shared.Characters)
 
 local scope = Fusion.scoped(Fusion)
 
@@ -43,6 +44,10 @@ local State = {
 		stamps = 0,
 	}),
 	WeeklyRewards = scope:Value({} :: { [string]: boolean }), -- prêmios exclusivos das metas já ganhos
+	-- amizade com os regulares (shared/Stories), por Regular.Key: quartos de coração, passos, escolhas, arco fechado
+	Friends = scope:Value({} :: { [string]: { hearts: number, step: number, done: boolean, choices: { string } } }),
+	Mural = scope:Value({} :: { string }), -- itens presos no mural de cortiça
+	Secrets = scope:Value({} :: { [string]: boolean }), -- bebidas secretas ensinadas (aba Segredos do livro)
 }
 
 function State.apply(s: any)
@@ -63,6 +68,8 @@ function State.apply(s: any)
 	end
 	State.Upgrades:set(upgrades)
 
+	-- antes do Owned: o mural já se monta com os itens certos
+	State.Mural:set(s.mural)
 	-- antes do Owned: o café já se monta sem as decorações desligadas
 	local hidden = {}
 	for _, id in s.hidden do
@@ -112,6 +119,20 @@ function State.apply(s: any)
 	State.WallColor:set(s.wallColor)
 	State.IntroSeen:set(s.introSeen)
 	State.PastryTutorialDue:set(s.pastryTutorialDue)
+
+	local friends = {}
+	for _, f in s.friends do
+		local r = Characters.Regulars[f.regular]
+		if r then
+			friends[r.Key] = { hearts = f.hearts, step = f.step, done = f.done, choices = f.choices }
+		end
+	end
+	State.Friends:set(friends)
+	local secrets = {}
+	for _, id in s.secrets do
+		secrets[id] = true
+	end
+	State.Secrets:set(secrets)
 	State.Loaded:set(true)
 end
 

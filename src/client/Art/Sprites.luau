@@ -2509,4 +2509,140 @@ Sprites.WeeklyCatCrown = {
 	},
 } :: Sprite
 
+------------------------------------------------------------------ amizade e histórias (shared/Stories)
+
+-- balãozinho de fala: regular quer conversar
+Sprites.Talk = {
+	Rows = {
+		"..oooooooo..",
+		".oWWWWWWWWo.",
+		"oWWWWWWWWWWo",
+		"oWkkWkkWkkWo",
+		"oWWWWWWWWWWo",
+		".oWWWWWWWWo.",
+		"..ooWWoooo..",
+		"...oWo......",
+		"...oo.......",
+	},
+	Palette = { o = OUTLINE, W = rgb(255, 252, 244), k = rgb(232, 132, 128) },
+} :: Sprite
+
+-- Rex, o dinossauro de pelúcia da Maduda
+Sprites.RexPlush = {
+	Rows = {
+		"................",
+		"........oooo....",
+		".......oGGGGo...",
+		".......oGkGGGo..",
+		".......oGGGGGo..",
+		".......oGGwwo...",
+		"..o.o..oGGGo....",
+		".oGoGooGGGGo....",
+		"oGGGGGGGGGGGo...",
+		"oGGGGGGGGGGGoo..",
+		".oGGLLLLLGGGGGo.",
+		"..oGLLLLLGGoooo.",
+		"...oGGoGGGo.....",
+		"...oGGooGGo.....",
+		"...oooo.ooo.....",
+		"................",
+	},
+	Palette = { o = OUTLINE, G = rgb(120, 196, 110), L = rgb(214, 236, 150), k = rgb(40, 30, 34), w = rgb(255, 252, 244) },
+} :: Sprite
+
+-- mural de cortiça (ícone da loja)
+Sprites.FriendMural = {
+	Rows = {
+		"oooooooooooooooo",
+		"offffffffffffffo",
+		"ofccccccccccccfo",
+		"ofcpppcccyyyccfo",
+		"ofcprpcccyryccfo",
+		"ofcpppcccyyyccfo",
+		"ofcppcccccccccfo",
+		"ofcccqqqqcccccfo",
+		"ofcccqqrqqccccfo",
+		"ofcccqqqqqccppfo",
+		"ofccccccccccprfo",
+		"ofccccccccccppfo",
+		"offffffffffffffo",
+		"oooooooooooooooo",
+	},
+	Palette = {
+		o = OUTLINE,
+		f = rgb(150, 100, 64),
+		c = rgb(206, 156, 100),
+		p = rgb(255, 252, 244),
+		y = rgb(250, 226, 140),
+		q = rgb(246, 190, 206),
+		r = rgb(214, 70, 70),
+	},
+} :: Sprite
+
+-- desenho da Maduda (caminho do chocolate): ela de laço rosa com bigode de chocolate e uma xícara
+Sprites.MaduMenuChoco = {
+	Rows = {
+		"pppppppppppppppp",
+		"pppRRppppppRRppp",
+		"ppRRRRbbbbRRRRpp",
+		"pppRRbHHHHbRRppp",
+		"ppppbHHHHHHbpppp",
+		"ppppbSSSSSSbpppp",
+		"ppppbSkSSkSbpppp",
+		"ppppbSSSSSSbpppp",
+		"ppppbSccccSbpppp",
+		"pppppbSSSSbppppp",
+		"pppppRRRRRRppppp",
+		"ppppRRRRRRRRpCCp",
+		"ppppRRRRRRRRCmmC",
+		"ppppRRRRRRRRpCCp",
+		"pppppqqppqqppppp",
+		"pppppppppppppppp",
+	},
+	Palette = {
+		p = rgb(255, 252, 244),
+		R = rgb(240, 130, 160),
+		b = rgb(64, 40, 28),
+		H = rgb(110, 72, 48),
+		S = rgb(243, 204, 170),
+		k = rgb(40, 30, 34),
+		c = rgb(110, 60, 38),
+		C = rgb(150, 170, 220),
+		m = rgb(110, 60, 38),
+		q = rgb(120, 150, 204),
+	},
+} :: Sprite
+
+-- desenho da Maduda (caminho da canela): o Leite Triplo de chapéu de festa
+Sprites.MaduMenuParty = {
+	Rows = {
+		"pppppppypppppppp",
+		"ppppppyRyppppppp",
+		"pppppRyRyRpppppp",
+		"ppppyRyRyRyppppp",
+		"pppRyRyRyRyRpppp",
+		"ppoooooooooooppp",
+		"ppoWWWWWWWWWoopp",
+		"ppoWkWWWWWkWopop",
+		"ppoWWWWWWWWWoppo",
+		"ppoWWWmmmWWWoppo",
+		"ppoWWWWWWWWWopop",
+		"ppoccWWcWWccoopp",
+		"ppoWWWWWWWWWoppp",
+		"pppoooooooooppcp",
+		"pcppppppppppppcp",
+		"pppppcppppcppppp",
+	},
+	Palette = {
+		p = rgb(255, 252, 244),
+		o = rgb(90, 70, 60),
+		W = rgb(250, 243, 228),
+		k = rgb(40, 30, 34),
+		m = rgb(232, 132, 128),
+		c = rgb(176, 104, 58),
+		R = rgb(240, 130, 160),
+		y = rgb(250, 200, 60),
+	},
+} :: Sprite
+
 return Sprites

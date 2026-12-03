@@ -29,6 +29,29 @@ return ByteNet.defineNamespace("Cafe", function()
 				drink = ByteNet.string,
 				modifier = ByteNet.string, -- "" = nenhum
 				pastry = ByteNet.string, -- "" = nenhum
+				tag = ByteNet.string, -- etiqueta do balão de regular ("O de sempre!", "Dia de aventura!"; "" = nenhuma)
+				name = ByteNet.string, -- nome/apelido do regular amigo no balão ("" = ainda não conhece)
+				talk = ByteNet.bool, -- regular quer conversar depois de ser servido (balãozinho de fala)
+			}),
+		}),
+		-- servidor -> cliente: conversa de história com um regular (shared/Stories). Com choices, o cliente mostra os
+		-- botões e responde com StoryChoice; reply = continuação da mesma conversa (depois da escolha)
+		StoryBeat = ByteNet.definePacket({
+			value = ByteNet.struct({
+				customerId = ByteNet.uint16,
+				regular = ByteNet.uint8, -- índice em Characters.Regulars
+				title = ByteNet.string,
+				lines = ByteNet.array(ByteNet.string),
+				choices = ByteNet.array(ByteNet.struct({ id = ByteNet.string, text = ByteNet.string })),
+				reply = ByteNet.bool,
+				hearts = ByteNet.uint8, -- quartos de coração depois da conversa
+			}),
+		}),
+		-- cliente -> servidor: conselho escolhido na conversa (o servidor valida contra o passo atual)
+		StoryChoice = ByteNet.definePacket({
+			value = ByteNet.struct({
+				customerId = ByteNet.uint16,
+				choice = ByteNet.string,
 			}),
 		}),
 		-- cliente -> servidor: entregar o pedido
@@ -130,6 +153,16 @@ return ByteNet.defineNamespace("Cafe", function()
 				wallColor = ByteNet.string, -- cor das paredes de dentro
 				introSeen = ByteNet.bool, -- já viu a fala da vovó do primeiro dia
 				pastryTutorialDue = ByteNet.bool, -- o próximo dia começa com o tutorial do forno
+				-- amizade com os regulares (shared/Stories): quartos de coração, passos feitos, escolhas, arco fechado
+				friends = ByteNet.array(ByteNet.struct({
+					regular = ByteNet.uint8,
+					hearts = ByteNet.uint8,
+					step = ByteNet.uint8,
+					done = ByteNet.bool,
+					choices = ByteNet.array(ByteNet.string),
+				})),
+				mural = ByteNet.array(ByteNet.string), -- itens presos no mural de cortiça (em ordem)
+				secrets = ByteNet.array(ByteNet.string), -- bebidas secretas ensinadas (aba Segredos do livro)
 			}),
 		}),
 		-- cliente -> servidor: resgatar o prêmio das metas semanais (as 3 metas completas; o valor é ignorado)
@@ -175,6 +208,7 @@ return ByteNet.defineNamespace("Cafe", function()
 				xpBefore = ByteNet.uint32,
 				levelAfter = ByteNet.uint8,
 				xpAfter = ByteNet.uint32,
+				friendsUp = ByteNet.array(ByteNet.uint8), -- regulares que ganharam um coração inteiro hoje
 			}),
 		}),
 	}
