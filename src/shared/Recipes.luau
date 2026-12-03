@@ -99,7 +99,7 @@ Recipes.DrinkOrder = {
 Recipes.ThemedDrinkOrder = { "PumpkinSpiceLatte", "Eggnog" }
 
 -- Bebidas secretas (easter egg): não entram no cardápio, no livro nem na maestria
-Recipes.SecretDrinkOrder = { "TripleMilk", "TripleMilkFancy" }
+Recipes.SecretDrinkOrder = { "TripleMilk", "TripleMilkFancy", "LatteJunino" }
 
 local function drink(id: string, name: string, level: number, price: number, mix: boolean, ingredients: { [string]: number }): Drink
 	return { Id = id, Name = name, Level = level, Price = price, Mix = mix, Ingredients = ingredients }
@@ -142,6 +142,9 @@ Recipes.Drinks.TripleMilk.Secret = true
 Recipes.Drinks.TripleMilkFancy = drink("TripleMilkFancy", "Leite Triplo com Canela", 16, 12, true, { Milk = 3, Cinnamon = 1 })
 Recipes.Drinks.TripleMilkFancy.Secret = true
 Recipes.Drinks.TripleMilkFancy.BookName = "Leite Triplo Fantasia"
+-- Latte Junino: receita de família da Titia Bia (fim do arco dela), só ela pede
+Recipes.Drinks.LatteJunino = drink("LatteJunino", "Latte Junino", 16, 18, true, { Coffee = 1, Milk = 2, Cinnamon = 1 })
+Recipes.Drinks.LatteJunino.Secret = true
 
 export type Modifier = {
 	Id: string,

@@ -6,6 +6,7 @@
 -- Compartilhado: o servidor sorteia, conta e valida o resgate; o cliente usa os textos e a contagem regressiva.
 
 local Catalog = require(script.Parent.Catalog)
+local Characters = require(script.Parent.Characters)
 local Progression = require(script.Parent.Progression)
 local Recipes = require(script.Parent.Recipes)
 
@@ -56,6 +57,10 @@ WeeklyGoals.Kinds = {
 	Kid = { Id = "Kid", Family = "kid", Icon = "Heart" }, -- servir N pequenos clientes
 	Critic = { Id = "Critic", Family = "critic", Icon = "FaceNeutral" }, -- agradar N críticos
 	Modifier = { Id = "Modifier", Family = "modifier", Icon = "Spoon" }, -- acertar N pedidos especiais
+	-- amizade (shared/Stories): nunca exigem um conselho específico
+	Friend = { Id = "Friend", Family = "friends", Icon = "Heart" }, -- ajudar um regular (o próximo passo do arco dele)
+	Favorite = { Id = "Favorite", Family = "friends", Icon = "Star" }, -- servir N favoritas para regulares
+	Talk = { Id = "Talk", Family = "friends", Icon = "Talk" }, -- conversar com N regulares diferentes
 } :: { [string]: Kind }
 
 -- Texto da meta no painel
@@ -84,6 +89,14 @@ function WeeklyGoals.describe(goal: Goal): string
 		return `Agrade {n} críticos`
 	elseif k == "Modifier" then
 		return `Acerte {n} pedidos especiais`
+	elseif k == "Friend" then
+		local i = Characters.ByKey[goal.Item]
+		local r = i and Characters.Regulars[i]
+		return if r then `Ajude {if r.She then "a" else "o"} {r.Name} nesta semana` else "Ajude um cliente amigo"
+	elseif k == "Favorite" then
+		return `Sirva {n} bebidas favoritas para regulares`
+	elseif k == "Talk" then
+		return `Converse com {n} clientes diferentes`
 	end
 	return k
 end
@@ -101,6 +114,8 @@ export type Unlocks = {
 	Level: number,
 	Menu: { string }, -- cardápio efetivo (bebidas que aparecem nos pedidos)
 	Pastries: { string }, -- quitutes comprados (na ordem do catálogo)
+	Friends: { string }?, -- regulares com o próximo passo do arco perto (dá pra ajudar nesta semana)
+	Talkers: number?, -- regulares que já conversam (1+ coração e arco aberto)
 }
 
 type Candidate = { Kind: string, Item: string, Target: number, Weight: number }
@@ -138,6 +153,15 @@ local function candidates(u: Unlocks, rng: Random): { Candidate }
 	end
 	if modifiers > 0 then
 		table.insert(list, { Kind = "Modifier", Item = "", Target = 4, Weight = 1 })
+	end
+	-- amizade: favoritas sempre; ajudar alguém só quando o próximo passo dele cai na semana; conversar com 2+
+	table.insert(list, { Kind = "Favorite", Item = "", Target = 3, Weight = 1 })
+	local friends = u.Friends or {}
+	if #friends > 0 then
+		table.insert(list, { Kind = "Friend", Item = friends[rng:NextInteger(1, #friends)], Target = 1, Weight = 3 })
+	end
+	if (u.Talkers or 0) >= 2 then
+		table.insert(list, { Kind = "Talk", Item = "", Target = 2, Weight = 2 })
 	end
 	return list
 end

@@ -17,6 +17,10 @@ local WeeklyService = require(script.Parent.WeeklyService)
 
 local Kind = Characters.Kind
 
+-- amizade conta nas metas semanais (conversas e favoritas)
+StoryService.onTalk = WeeklyService.onTalk
+StoryService.onFavorite = WeeklyService.onFavorite
+
 type PlanEntry = { kind: number, regular: number, status: string }
 type Order = {
 	orderId: number,
@@ -293,16 +297,9 @@ local function makePlan(data: DataService.Data): ({ PlanEntry }, StoryService.St
 	return plan, story
 end
 
--- Bebida do pedido + etiqueta do balão + se é a favorita do regular. story = conversa de hoje, se for este cliente
-local function chooseDrink(data: DataService.Data, entry: PlanEntry, story: StoryService.StorySession?): (string, string, boolean)
+-- Bebida sorteada do pedido (criança, época, crítico, cardápio): (bebida, etiqueta, favorita)
+local function chooseDrinkFor(data: DataService.Data, entry: PlanEntry): (string, string, boolean)
 	local menu = menuOf(data)
-	local regular = if entry.kind == Kind.Regular then Characters.Regulars[entry.regular] else nil
-	if regular then
-		local drink, tag = StoryService.regularOrder(data, regular, story)
-		if drink then
-			return drink, tag, true
-		end
-	end
 	if entry.kind == Kind.Kid then
 		local choc = {}
 		for _, id in Progression.drinksForLevel(data.Level) do
@@ -327,6 +324,21 @@ local function chooseDrink(data: DataService.Data, entry: PlanEntry, story: Stor
 		return sorted[rng:NextInteger(1, top)], "", false
 	end
 	return Progression.randomFrom(menu, data.Level, rng), "", false
+end
+
+-- Bebida do pedido + etiqueta do balão + se é a favorita do regular (story = conversa de hoje, se for este cliente).
+-- Regular: pedido dele (favorita, alternativo, escolha da história); senão sorteado, mantendo a etiqueta do balão
+local function chooseDrink(data: DataService.Data, entry: PlanEntry, story: StoryService.StorySession?): (string, string, boolean)
+	local regular = if entry.kind == Kind.Regular then Characters.Regulars[entry.regular] else nil
+	if regular then
+		local drink, tag = StoryService.regularOrder(data, regular, story)
+		if drink then
+			return drink, tag, true
+		end
+		local other = chooseDrinkFor(data, entry)
+		return other, tag, false
+	end
+	return chooseDrinkFor(data, entry)
 end
 
 local function chooseModifier(data: DataService.Data, entry: PlanEntry, drink: string): string

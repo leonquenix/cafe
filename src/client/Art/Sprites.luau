@@ -2645,4 +2645,207 @@ Sprites.MaduMenuParty = {
 	},
 } :: Sprite
 
+-- presentes dos clientes amigos (ícones da loja e itens do mural)
+-- quadro do café pintado pela Aretyssa: balcão, luzinhas e o barista pequenininho
+Sprites.PaintingCafe = {
+	Rows = {
+		"oooooooooooooooo",
+		"offffffffffffffo",
+		"ofwwwwwwwwwwwwfo",
+		"ofwywwywwywwywfo",
+		"ofwwwwwwwwwwwwfo",
+		"ofwwwwwkkwwwwwfo",
+		"ofwwwwwssswwwwfo",
+		"ofwwwwwrrrwwwwfo",
+		"ofbbbbbbbbbbbbfo",
+		"ofBBBBBBBBBBBBfo",
+		"ofBBBBBBBBBBBBfo",
+		"ofddddddddddddfo",
+		"offffffffffffffo",
+		"oooooooooooooooo",
+	},
+	Palette = {
+		o = OUTLINE,
+		f = rgb(170, 120, 70),
+		w = rgb(250, 226, 190),
+		y = rgb(255, 214, 110),
+		k = rgb(64, 40, 28),
+		s = rgb(243, 204, 170),
+		r = rgb(214, 110, 100),
+		b = rgb(232, 170, 90),
+		B = rgb(176, 104, 58),
+		d = rgb(196, 110, 70),
+	},
+} :: Sprite
+
+-- pôr do sol (o caminho de volta da exposição)
+Sprites.PaintingSunset = {
+	Rows = {
+		"oooooooooooooooo",
+		"offffffffffffffo",
+		"ofppppppppppppfo",
+		"ofppppppppppppfo",
+		"ofpppppyyyypppfo",
+		"ofppppyyyyyyppfo",
+		"ofrrrryyyyyyrrfo",
+		"ofrrrrryyyyrrrfo",
+		"ofmmmmmmmmmmmmfo",
+		"ofggggmmmmggggfo",
+		"ofggggggggggggfo",
+		"ofggggggggggggfo",
+		"offffffffffffffo",
+		"oooooooooooooooo",
+	},
+	Palette = {
+		o = OUTLINE,
+		f = rgb(170, 120, 70),
+		p = rgb(170, 140, 210),
+		y = rgb(255, 214, 110),
+		r = rgb(240, 130, 110),
+		m = rgb(230, 160, 90),
+		g = rgb(110, 150, 100),
+	},
+} :: Sprite
+
+-- violão do Leonardo
+Sprites.Guitar = {
+	Rows = {
+		"..........oo",
+		".........oko",
+		"........oko.",
+		".......oko..",
+		"......oko...",
+		"..ooooko....",
+		".oWWWWo.....",
+		"oWWkkWWo....",
+		"oWkkkkWo....",
+		"oWWkkWWo....",
+		"oWWWWWWo....",
+		".oooooo.....",
+	},
+	Palette = { o = OUTLINE, k = rgb(110, 70, 46), W = rgb(214, 150, 80) },
+} :: Sprite
+
+-- caveira com velinhas (Zezo, Halloween)
+Sprites.SkullCandles = {
+	Rows = {
+		"..y.......y.",
+		"..o..oooo.o.",
+		".ocooWWWWooc",
+		".oc.oWWWWWoc",
+		".ocoWkkWkkWo",
+		".ocoWkkWkkWo",
+		".ocoWWWkWWWo",
+		".oc.oWWWWWo.",
+		".oc..okokoo.",
+		".oc..oooooc.",
+		"oooooooooooo",
+		"obbbbbbbbbbo",
+	},
+	Palette = { o = OUTLINE, y = rgb(255, 210, 90), c = rgb(250, 240, 220), W = rgb(245, 238, 224), k = rgb(40, 30, 34), b = rgb(120, 80, 60) },
+} :: Sprite
+
+-- dominó antigo do Seu Almeida
+Sprites.Domino = {
+	Rows = {
+		"............",
+		".oooo.......",
+		".oWWo..oooo.",
+		".okWo..oWWo.",
+		".oWko..oWko.",
+		".oooo..oooo.",
+		".oWWo..okWo.",
+		".okko..oWko.",
+		".oWWo..okWo.",
+		".oooo..oooo.",
+		"............",
+		"............",
+	},
+	Palette = { o = OUTLINE, W = rgb(250, 242, 222), k = rgb(40, 30, 34) },
+} :: Sprite
+
+-- tapete de crochê da Dona Cida
+Sprites.CrochetRug = {
+	Rows = {
+		"....oooo....",
+		"..oorrrroo..",
+		".orrwwwwrro.",
+		".orwwyywwro.",
+		"orwwyppywwro",
+		"orwypppypwro",
+		"orwypppypwro",
+		"orwwyppywwro",
+		".orwwyywwro.",
+		".orrwwwwrro.",
+		"..oorrrroo..",
+		"....oooo....",
+	},
+	Palette = { o = OUTLINE, r = rgb(214, 110, 120), w = rgb(250, 240, 226), y = rgb(250, 210, 110), p = rgb(150, 190, 220) },
+} :: Sprite
+
+-- pilha de livros da Juju
+Sprites.BookPile = {
+	Rows = {
+		"............",
+		"...oooooo...",
+		"...oggggo...",
+		"..oooooooo..",
+		"..obbbbbbo..",
+		".ooooooooo..",
+		".orrrrrrro..",
+		"..ooooooooo.",
+		"..oyyyyyyyo.",
+		".ooooooooooo",
+		".oppppppppo.",
+		".oooooooooo.",
+	},
+	Palette = { o = OUTLINE, g = rgb(110, 170, 110), b = rgb(110, 150, 210), r = rgb(214, 90, 90), y = rgb(240, 200, 90), p = rgb(200, 140, 200) },
+} :: Sprite
+
+-- palheta do Leonardo (mural)
+Sprites.Pick = {
+	Rows = {
+		"pppppppppppppppp",
+		"pppppppppppppppp",
+		"ppppoooooooopppp",
+		"pppoRRRRRRRRoppp",
+		"pppoRRwwRRRRoppp",
+		"pppoRwRRRRRRoppp",
+		"ppppoRRRRRRopppp",
+		"ppppoRRRRRRopppp",
+		"pppppoRRRRoppppp",
+		"pppppoRRRRoppppp",
+		"ppppppoRRopppppp",
+		"pppppppooppppppp",
+		"pppppppppppppppp",
+		"pppkkpkpkkpkpkpp",
+		"pppppppppppppppp",
+		"pppppppppppppppp",
+	},
+	Palette = { p = rgb(255, 252, 244), o = OUTLINE, R = rgb(214, 70, 70), w = rgb(250, 160, 150), k = rgb(120, 100, 90) },
+} :: Sprite
+
+-- desenho de abóbora do Zezo (mural, só no Halloween)
+Sprites.Hw_Pumpkin = {
+	Rows = {
+		"pppppppppppppppp",
+		"pppppppgpppppppp",
+		"ppppppggpppppppp",
+		"pppoooogoooopppp",
+		"ppoOOOoOoOOOoppp",
+		"poOOOOoOoOOOOopp",
+		"poOkkOOOOOkkOopp",
+		"poOkkOOOOOkkOopp",
+		"poOOOOOkOOOOOopp",
+		"poOkOkOkOkOkOopp",
+		"poOOkOkOkOkOOopp",
+		"ppoOOOOOOOOOoppp",
+		"pppooooooooopppp",
+		"pppppppppppppppp",
+		"ppkkpkkkpkkpkkpp",
+		"pppppppppppppppp",
+	},
+	Palette = { p = rgb(255, 252, 244), o = OUTLINE, O = rgb(240, 140, 50), k = rgb(40, 30, 34), g = rgb(90, 150, 80) },
+} :: Sprite
+
 return Sprites

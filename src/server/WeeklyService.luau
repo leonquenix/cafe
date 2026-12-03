@@ -10,7 +10,9 @@ local Characters = require(ReplicatedStorage.Shared.Characters)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Progression = require(ReplicatedStorage.Shared.Progression)
 local WeeklyGoals = require(ReplicatedStorage.Shared.WeeklyGoals)
+local Stories = require(ReplicatedStorage.Shared.Stories)
 local DataService = require(script.Parent.DataService)
+local StoryService = require(script.Parent.StoryService)
 
 local Kind = Characters.Kind
 
@@ -28,10 +30,24 @@ local function unlocksOf(data: DataService.Data): WeeklyGoals.Unlocks
 			table.insert(pastries, id)
 		end
 	end
+	-- amizade: quem tem o próximo passo do arco chegando (até 4 dias de jogo) e quantos já conversam
+	local friends, talkers = {}, 0
+	for _, r in Characters.Regulars do
+		local arc, step, f = StoryService.nextStep(data, r.Key)
+		if arc and step and f.Hearts >= Stories.Unlock.Name then
+			talkers += 1
+			local seasonOk = not arc.Season or StoryService.seasonActive(data, arc.Season)
+			if seasonOk and f.NextDay - data.Day <= 4 and (not step.Level or data.Level >= step.Level) then
+				table.insert(friends, r.Key)
+			end
+		end
+	end
 	return {
 		Level = data.Level,
 		Menu = Progression.effectiveMenu(data.Menu, data.Level),
 		Pastries = pastries,
+		Friends = friends,
+		Talkers = talkers,
 	}
 end
 
@@ -45,6 +61,7 @@ function WeeklyService.ensure(player: Player, data: DataService.Data): DataServi
 		w.Goals = WeeklyGoals.generate(week, player.UserId, unlocksOf(data))
 		w.Claimed = false
 		w.Streak = 0
+		w.Talked = {}
 	end
 	return w
 end
@@ -109,6 +126,22 @@ function WeeklyService.onDelivered(player: Player, data: DataService.Data, d: De
 	else
 		setStreak(w, 0)
 	end
+end
+
+-- Amizade (avisos do StoryService): passo de arco concluído com alguém / favorita servida certinho
+function WeeklyService.onTalk(player: Player, data: DataService.Data, key: string)
+	local w = WeeklyService.ensure(player, data)
+	add(w, "Friend", key)
+	w.Talked = w.Talked or {}
+	if not table.find(w.Talked :: { string }, key) then
+		table.insert(w.Talked :: { string }, key)
+		add(w, "Talk")
+	end
+	WeeklyService.send(player, data)
+end
+
+function WeeklyService.onFavorite(player: Player, data: DataService.Data, _key: string)
+	add(WeeklyService.ensure(player, data), "Favorite")
 end
 
 function WeeklyService.onDayEnded(player: Player, data: DataService.Data)

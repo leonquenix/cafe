@@ -161,6 +161,30 @@ function Radio.play()
 	refreshPanel()
 end
 
+-- Faixa especial até o fim do expediente (show do Leonardo no café, ou o violão dele na parede): troca a música
+-- de fundo sem mexer na estação salva. info = { Id, Speed?, Volume? (0-1, relativo ao volume escolhido) }
+function Radio.special(info: { Id: string, Speed: number?, Volume: number? })
+	local sound = music
+	if not sound then
+		return
+	end
+	switching += 1
+	local mine = switching
+	tween(sound, 0.8, { Volume = 0 }).Completed:Once(function()
+		if switching ~= mine or music ~= sound then
+			return
+		end
+		sound.SoundId = info.Id
+		sound.PlaybackSpeed = info.Speed or 1
+		local eq = sound:FindFirstChild("Lofi") :: EqualizerSoundEffect
+		eq.Enabled = false
+		sound.PlaybackRegionsEnabled = false
+		sound.TimePosition = 0
+		sound:Play()
+		tween(sound, 1.5, { Volume = targetVolume() * (info.Volume or 1) })
+	end)
+end
+
 -- para a música (fim do expediente) com um fade; o próximo Radio.play() recomeça
 function Radio.stop(fade: number?)
 	local sound = music

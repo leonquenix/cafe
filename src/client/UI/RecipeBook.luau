@@ -21,6 +21,7 @@ local Pause = require(script.Parent.Parent.Pause)
 local State = require(script.Parent.Parent.State)
 local Theme = require(script.Parent.Theme)
 local BookAlert = require(script.Parent.BookAlert)
+local Notebook = require(script.Parent.Notebook)
 
 local Children, OnEvent, peek = Fusion.Children, Fusion.OnEvent, Fusion.peek
 
@@ -493,11 +494,15 @@ function RecipeBook.show()
 		end
 	end
 	local hasSecrets = #secretCards > 0
+	-- aba Clientes (caderninho, client/UI/Notebook): depois do primeiro regular
+	local hasFriends = Notebook.hasAny()
+	local tabCount = 2 + (if hasSecrets then 1 else 0) + (if hasFriends then 1 else 0)
+	local tabWidth = (1 - 0.04 * (tabCount - 1)) / tabCount
 
 	local function tabButton(kind: Achievements.Kind, text: string, order: number): TextButton
 		-- bolinha maior que a do HUD (a aba é baixinha e o padding encolhe a área dos filhos)
 		local alert: any = {} -- segredos não têm marcos (sem bolinha)
-		if (kind :: string) ~= "Secret" then
+		if (kind :: string) ~= "Secret" and (kind :: string) ~= "Friends" then
 			alert = BookAlert(scope, kind)
 			alert.Size = UDim2.fromScale(1.1, 1.1)
 			alert.Position = UDim2.fromScale(0.94, 0.05)
@@ -505,7 +510,7 @@ function RecipeBook.show()
 		return scope:New("TextButton")({
 			Name = kind,
 			LayoutOrder = order,
-			Size = UDim2.fromScale(if hasSecrets then 0.31 else 0.48, 1),
+			Size = UDim2.fromScale(tabWidth, 1),
 			BackgroundColor3 = scope:Computed(function(use)
 				return if use(tab) == kind then Theme.Mustard else Theme.PaperShade
 			end),
@@ -548,15 +553,15 @@ function RecipeBook.show()
 						PaddingRight = UDim.new(0.025, 0),
 					}),
 					label(scope, "Livro de Receitas", {
-						Size = UDim2.fromScale(0.4, 0.09),
+						Size = UDim2.fromScale(if tabCount >= 4 then 0.31 else 0.4, 0.09),
 						TextXAlignment = Enum.TextXAlignment.Left,
 					}),
 					-- abas Bebidas / Doces, cada uma com a bolinha "!" dos marcos prontos dela
 					scope:New("Frame")({
 						Name = "Tabs",
 						BackgroundTransparency = 1,
-						Position = UDim2.fromScale(0.42, 0.005),
-						Size = UDim2.fromScale(0.44, 0.08),
+						Position = UDim2.fromScale(if tabCount >= 4 then 0.33 else 0.42, 0.005),
+						Size = UDim2.fromScale(if tabCount >= 4 then 0.56 else 0.44, 0.08),
 						[Children] = {
 							scope:New("UIListLayout")({
 								FillDirection = Enum.FillDirection.Horizontal,
@@ -566,6 +571,7 @@ function RecipeBook.show()
 							tabButton("Drink", "Bebidas", 1),
 							tabButton("Pastry", "Quitutes", 2),
 							if hasSecrets then tabButton("Secret" :: any, "Segredos", 3) else {},
+							if hasFriends then tabButton("Friends" :: any, "Clientes", 4) else {},
 						},
 					}),
 					scope:New("TextButton")({
@@ -599,6 +605,7 @@ function RecipeBook.show()
 							page("Drink", cardsOf("Drink"), 150, 3),
 							page("Pastry", cardsOf("Pastry"), 150, 3),
 							if hasSecrets then page("Secret" :: any, secretCards, 150, 3) else {},
+							if hasFriends then page("Friends" :: any, Notebook.cards(), 170, 2) else {},
 						},
 					}),
 				},

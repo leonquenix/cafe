@@ -3650,6 +3650,10 @@ end
 
 Decor.part = part
 Decor.addAnimator = addAnimator
+-- clique/toque numa peça da decoração montada (sai junto quando ela é desmontada)
+function Decor.addClick(p: BasePart, fn: () -> ())
+	clickables[p] = fn
+end
 
 function Decor.start()
 	container = Instance.new("Folder")

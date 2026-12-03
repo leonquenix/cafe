@@ -17,6 +17,7 @@ export type Weekly = {
 	Goals: { { Kind: string, Item: string, Target: number, Progress: number } },
 	Claimed: boolean,
 	Streak: number,
+	Talked: { string }?, -- regulares com quem conversou na semana (meta "Converse com N clientes diferentes")
 }
 
 export type Data = {
@@ -83,7 +84,7 @@ local TEMPLATE: Data = {
 	WallColor = "Cream",
 	IntroSeen = false,
 	PastryTutorialSeen = false,
-	Weekly = { Week = -1, Goals = {}, Claimed = false, Streak = 0 },
+	Weekly = { Week = -1, Goals = {}, Claimed = false, Streak = 0, Talked = {} },
 	WeeklyRewards = {},
 	WeeklyStamps = 0,
 	Friends = {},

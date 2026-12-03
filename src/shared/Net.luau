@@ -45,6 +45,7 @@ return ByteNet.defineNamespace("Cafe", function()
 				choices = ByteNet.array(ByteNet.struct({ id = ByteNet.string, text = ByteNet.string })),
 				reply = ByteNet.bool,
 				hearts = ByteNet.uint8, -- quartos de coração depois da conversa
+				event = ByteNet.string, -- evento no cliente ao fim da conversa ("Concert" | "ConcertSlow"; "" = nenhum)
 			}),
 		}),
 		-- cliente -> servidor: conselho escolhido na conversa (o servidor valida contra o passo atual)

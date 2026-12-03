@@ -48,6 +48,17 @@ function StoryService.friend(data: DataService.Data, key: string): Stories.Frien
 	return f
 end
 
+-- Arcos já fechados (falas que lembram a história de outro regular)
+local function doneSet(data: DataService.Data): { [string]: boolean }
+	local set = {}
+	for key, f in data.Friends or {} do
+		if f.Done then
+			set[key] = true
+		end
+	end
+	return set
+end
+
 local function regularOf(key: string): Characters.Regular?
 	local i = Characters.ByKey[key]
 	return if i then Characters.Regulars[i] else nil
@@ -99,6 +110,7 @@ end
 
 -- Quem conversa hoje (entre os regulares que podem vir): nil se já teve conversa hoje ou ninguém está pronto
 function StoryService.pick(data: DataService.Data, keys: { string }): string?
+	StoryService.dayStart(data)
 	if data.StoryDay == data.Day then
 		return nil
 	end
@@ -118,6 +130,19 @@ function StoryService.pin(data: DataService.Data, id: string)
 		table.insert(data.Mural, id)
 	end
 	data.Decor.FriendMural = true
+end
+
+-- Começo do dia: no Natal, quem tem 3+ corações deixa um cartão no mural (só aparece na época)
+function StoryService.dayStart(data: DataService.Data)
+	if not StoryService.seasonActive(data, "Christmas") then
+		return
+	end
+	for _, r in Characters.Regulars do
+		local f = data.Friends and data.Friends[r.Key]
+		if f and (f.Hearts or 0) >= Stories.CardHearts then
+			StoryService.pin(data, `Card_{r.Key}`)
+		end
+	end
 end
 
 -- Libera o que os corações já alcançaram (idempotente)
@@ -201,18 +226,26 @@ function StoryService.regularOrder(data: DataService.Data, regular: Characters.R
 	end
 	local f = StoryService.friend(data, regular.Key)
 	local arc = Stories.Arcs[regular.Key]
+	-- arco fechado: pedido alternativo do desfecho (ex.: Leite Triplo Fantasia, Latte Junino)
+	local e = if arc and f.Done then Stories.ending(arc, f) else nil
+	if e and e.Alt and Recipes.Drinks[e.Alt] and Recipes.Drinks[e.Alt].Level <= data.Level and rng:NextNumber() < Stories.AltChance then
+		return e.Alt, e.AltTag or "Dia de aventura!"
+	end
+	local drink, tag = nil, ""
 	if regular.Order then
-		local e = if arc and f.Done then Stories.ending(arc, f) else nil
-		if e and e.Alt and Recipes.Drinks[e.Alt] and Recipes.Drinks[e.Alt].Level <= data.Level and rng:NextNumber() < Stories.AltChance then
-			return e.Alt, e.AltTag or "Dia de aventura!"
+		drink, tag = regular.Order, "O de sempre!"
+	else
+		local fav = regular.Favorite
+		if fav and Recipes.Drinks[fav] and Recipes.Drinks[fav].Level <= data.Level and rng:NextNumber() < 0.6 then
+			drink, tag = fav, "O de sempre!"
 		end
-		return regular.Order, "O de sempre!"
 	end
-	local fav = regular.Favorite
-	if fav and Recipes.Drinks[fav] and Recipes.Drinks[fav].Level <= data.Level and rng:NextNumber() < 0.6 then
-		return fav, "O de sempre!"
+	-- Festa Junina depois da quadrilha da Titia Bia: os regulares comentam no balão
+	local bia = data.Friends and data.Friends.Bia
+	if bia and bia.Done and rng:NextNumber() < 0.35 and StoryService.seasonActive(data, "Junina") then
+		tag = "Que quadrilha!"
 	end
-	return nil, ""
+	return drink, tag
 end
 
 -- Nome no balão: "" até 1 coração, o nome com 1, o apelido com 2
@@ -228,7 +261,7 @@ end
 
 ------------------------------------------------------------------ conversas
 
-local function send(player: Player, s: StorySession, step: Stories.Step, lines: { string }, choices: { Stories.Choice }?, reply: boolean, hearts: number)
+local function send(player: Player, s: StorySession, step: Stories.Step, lines: { string }, choices: { Stories.Choice }?, reply: boolean, hearts: number, event: string?)
 	local list = {}
 	for _, c in choices or {} do
 		table.insert(list, { id = c.Id, text = c.Text })
@@ -241,6 +274,7 @@ local function send(player: Player, s: StorySession, step: Stories.Step, lines: 
 		choices = list,
 		reply = reply,
 		hearts = math.clamp(hearts, 0, 255),
+		event = event or "",
 	}, player)
 end
 
@@ -259,7 +293,7 @@ function StoryService.beforeOrder(player: Player, s: StorySession?, data: DataSe
 		return false
 	end
 	s.stage = "awaitBefore"
-	send(player, s, step, Stories.resolve(step.Lines, f), step.Choices, false, f.Hearts)
+	send(player, s, step, Stories.resolve(step.Lines, f, nil, doneSet(data)), step.Choices, false, f.Hearts)
 	return true
 end
 
@@ -297,7 +331,7 @@ function StoryService.afterServe(player: Player, s: StorySession?, data: DataSer
 		send(player, s, step, lines, nil, false, f.Hearts)
 		return false
 	end
-	local lines = Stories.resolve(step.Lines, f)
+	local lines = Stories.resolve(step.Lines, f, nil, doneSet(data))
 	if step.Choices then
 		s.stage = "awaitAfter"
 		send(player, s, step, lines, step.Choices, false, f.Hearts)
@@ -305,7 +339,10 @@ function StoryService.afterServe(player: Player, s: StorySession?, data: DataSer
 	end
 	complete(player, data, s.key, nil, heartsUp)
 	s.stage = "done"
-	send(player, s, step, lines, nil, false, f.Hearts)
+	-- conversa final com evento (show do Leonardo): o desfecho escolhe a versão
+	local arc = Stories.Arcs[s.key]
+	local e = if step.Event and arc then Stories.ending(arc, f) else nil
+	send(player, s, step, lines, nil, false, f.Hearts, if e then e.Event else nil)
 	return false
 end
 

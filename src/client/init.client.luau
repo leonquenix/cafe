@@ -577,6 +577,13 @@ Dialogue.onChoice = function(customerId, choice)
 end
 Net.StoryBeat.listen(function(beat)
 	Dialogue.push(beat)
+	-- show do Leonardo: a música dele começa quando a conversa termina
+	if beat.event ~= "" then
+		task.spawn(function()
+			Dialogue.waitClosed()
+			FriendDecor.concert(beat.event)
+		end)
+	end
 end)
 
 local function tagFor(customer, order): (string?, Color3?)
